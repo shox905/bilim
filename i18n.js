@@ -463,7 +463,7 @@ let lang = (() => {
     const saved = localStorage.getItem("bilim_lang");
     if (saved === "uz" || saved === "ru") return saved;
   } catch {}
-  return (navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "uz";
+  return "uz";
 })();
 
 export function getLang() {
