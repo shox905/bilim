@@ -237,6 +237,57 @@ async function callGemini(key: string, prompt: string): Promise<{ text: string; 
   }
 }
 
+// Sillabus (o'quv dasturi) dan haftalik mavzular, ma'ruza va seminar mavzularini ajratadi.
+async function handleSyllabus(key: string, body: any) {
+  const weeks = Math.min(Math.max(parseInt(body.weeks) || 15, 1), 30);
+  const lpw = Math.min(Math.max(parseInt(body.lectures) || 0, 0), 4);
+  const spw = Math.min(Math.max(parseInt(body.seminars) || 0, 0), 4);
+  const lang = body.lang === "ru" ? "rus tilida" : "o'zbek tilida (lotin yozuvida)";
+  const title = str(body.title).slice(0, 200);
+  const syllabus = str(body.syllabus).slice(0, MAX_MATERIAL);
+  const source = syllabus
+    ? `Quyidagi o'quv dasturiga (sillabusga) tayan. Mavzular tartibini saqla.\n\n<sillabus>\n${syllabus}\n</sillabus>`
+    : `O'quv dasturi berilmagan. "${title}" fani uchun oliy ta'limdagi odatiy mavzular ketma-ketligini tuz.`;
+  const prompt = `Sen oliy ta'lim o'qituvchisi uchun kurs rejasini tuzasan.
+Fan: ${title || "noma'lum"}
+
+${source}
+
+Vazifa: kursni aniq ${weeks} haftaga bo'l. Har bir hafta uchun:
+- "topic": haftaning asosiy mavzusi (qisqa, 3-10 so'z)
+- "lectures": aniq ${lpw} ta ma'ruza mavzusi (ro'yxat)
+- "seminars": aniq ${spw} ta seminar/amaliy mashg'ulot mavzusi (ro'yxat)
+Agar dasturdagi mavzular haftalardan ko'p bo'lsa, yaqinlarini birlashtir; kam bo'lsa, mantiqan bo'l.
+Barcha matnlar ${lang} bo'lsin.
+
+Faqat JSON qaytar:
+{"title":"fan nomi","weeks":[{"week":1,"topic":"...","lectures":["..."],"seminars":["..."]}]}`;
+
+  const result = await callGemini(key, prompt);
+  if ("error" in result) return json({ error: result.error }, 502);
+  let parsed: any;
+  try {
+    parsed = parseJson(result.text);
+  } catch {
+    return json({ error: "bad_json" }, 502);
+  }
+  const raw = Array.isArray(parsed?.weeks) ? parsed.weeks : [];
+  const list = (arr: unknown, n: number) =>
+    (Array.isArray(arr) ? arr.map(str).filter(Boolean) : []).slice(0, n);
+  const out = [];
+  for (let i = 0; i < weeks; i++) {
+    const w = raw[i] || {};
+    const topic = str(w.topic).slice(0, 200);
+    const lectures = list(w.lectures, lpw);
+    const seminars = list(w.seminars, spw);
+    while (lectures.length < lpw) lectures.push(topic);
+    while (seminars.length < spw) seminars.push(topic);
+    out.push({ week: i + 1, topic, lectures, seminars });
+  }
+  if (!out.some((w) => w.topic)) return json({ error: "no_questions" }, 502);
+  return json({ title: str(parsed?.title).slice(0, 200), weeks: out, model: result.model });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -262,6 +313,7 @@ Deno.serve(async (req) => {
   }
 
   if (body.debug === "models") return json({ models: await discoverModels(key) });
+  if (body.mode === "syllabus") return await handleSyllabus(key, body);
 
   const material = str(body.material).slice(0, MAX_MATERIAL);
   const topic = str(body.topic).slice(0, 500);

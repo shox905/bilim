@@ -40,7 +40,11 @@ const dict = {
     auth_to_login: "Akkauntingiz bormi? Kiring",
     auth_check_email: "Emailingizga tasdiqlash xati yuborildi. Havolani bosib, keyin bu yerda kiring.",
     auth_title_login: "O'qituvchi sifatida kirish",
-    auth_title_signup: "O'qituvchi akkaunti",
+    auth_title_signup: "Ro'yxatdan o'tish",
+    auth_role: "Kim sifatida?",
+    role_teacher: "O'qituvchi",
+    role_student: "Talaba",
+    auth_title_login_any: "Kirish",
 
     dash_hello: "Salom, {name}",
     dash_playing: "Hozir o'ynayapti",
@@ -226,6 +230,12 @@ const dict = {
     e_generic: "Xatolik yuz berdi: {msg}",
     e_invalid_credentials: "Email yoki parol noto'g'ri.",
     e_not_found: "Sahifa topilmadi.",
+    e_busy: "AI hozir band. Bir daqiqadan keyin qayta urinib ko'ring.",
+    e_timeout: "AI javob bermadi. Qayta urinib ko'ring.",
+    e_course_not_found: "Bunday kodli kurs topilmadi. Kodni tekshiring.",
+    e_not_member: "Siz bu kursga qo'shilmagansiz.",
+    e_login_required: "Avval tizimga kiring.",
+    e_not_allowed: "Bu amal uchun ruxsat yo'q.",
     loading: "Yuklanmoqda...",
   },
 
@@ -268,7 +278,11 @@ const dict = {
     auth_to_login: "Уже есть аккаунт? Войдите",
     auth_check_email: "На вашу почту отправлено письмо. Перейдите по ссылке, затем войдите здесь.",
     auth_title_login: "Вход для учителя",
-    auth_title_signup: "Аккаунт учителя",
+    auth_title_signup: "Регистрация",
+    auth_role: "Кто вы?",
+    role_teacher: "Учитель",
+    role_student: "Студент",
+    auth_title_login_any: "Вход",
 
     dash_hello: "Здравствуйте, {name}",
     dash_playing: "Сейчас играют",
@@ -454,6 +468,12 @@ const dict = {
     e_generic: "Произошла ошибка: {msg}",
     e_invalid_credentials: "Неверный email или пароль.",
     e_not_found: "Страница не найдена.",
+    e_busy: "ИИ сейчас занят. Попробуйте через минуту.",
+    e_timeout: "ИИ не ответил. Попробуйте ещё раз.",
+    e_course_not_found: "Курс с таким кодом не найден. Проверьте код.",
+    e_not_member: "Вы не записаны на этот курс.",
+    e_login_required: "Сначала войдите в систему.",
+    e_not_allowed: "Нет прав для этого действия.",
     loading: "Загрузка...",
   },
 };
@@ -476,6 +496,10 @@ export function setLang(l) {
     localStorage.setItem("bilim_lang", lang);
   } catch {}
   document.documentElement.lang = lang;
+}
+
+export function addStrings(more) {
+  for (const l of Object.keys(more)) dict[l] = Object.assign(dict[l] || {}, more[l]);
 }
 
 export function t(key, vars) {

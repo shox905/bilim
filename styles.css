@@ -401,6 +401,24 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .top-list li { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid var(--line); }
 .top-list li.me { background: #fffbe0; font-weight: 700; }
 
+
+/* ---------- Alohida dars: haftalar va mashg'ulotlar ---------- */
+.week-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 16px; }
+.week-tabs button {
+  position: relative; min-width: 42px; height: 42px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--sheet);
+  font: inherit; font-weight: 700; color: var(--ink-2); cursor: pointer;
+}
+.week-tabs button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.week-tabs button.has::after {
+  content: ""; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--opt-d);
+}
+.act-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.act-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; background: var(--sheet); }
+.act-card h3 { margin-top: 4px; font-size: 1.05rem; }
+.act-kind { font-family: var(--hand); font-size: 1.35rem; line-height: 1; color: var(--margin); }
+details > summary { list-style-position: outside; }
+
 /* ---------- Moslashuv ---------- */
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; }

@@ -3,6 +3,7 @@
 // =====================================================================
 import { t, getLang, setLang } from "./i18n.js";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+import { courseRoutes } from "./course.js";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
@@ -53,7 +54,7 @@ function toast(msg) {
 
 function errMsg(e) {
   const m = (e && (e.message || e.error_description || e.error)) || String(e || "");
-  const codes = ["game_not_found", "game_closed", "name_required", "already_answered", "bad_player", "no_key", "bad_key", "rate_limited", "no_questions", "unauthorized"];
+  const codes = ["game_not_found", "game_closed", "name_required", "already_answered", "bad_player", "no_key", "bad_key", "rate_limited", "no_questions", "unauthorized", "busy", "timeout", "course_not_found", "not_member", "login_required", "not_allowed"];
   for (const c of codes) if (m.includes(c)) return t("e_" + c);
   if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return t("e_network");
   if (/Invalid login credentials/i.test(m)) return t("e_invalid_credentials");
@@ -131,6 +132,10 @@ function loadScript(src) {
     s.onerror = () => reject(new Error("script_load_failed"));
     document.head.appendChild(s);
   });
+}
+
+function isStudentUser() {
+  return session?.user?.user_metadata?.role === "student";
 }
 
 function teacherName() {
@@ -219,22 +224,27 @@ function renderTop(path) {
     $top.innerHTML = "";
     return;
   }
-  const student = path.startsWith("/play") || path.startsWith("/join");
-  const teacher = !!session && !student;
-  const cur = (p) => (path === p ? 'aria-current="page"' : "");
+  const student = path.startsWith("/play") || path.startsWith("/join/");
+  const learner = !!session && !student && isStudentUser();
+  const teacher = !!session && !student && !learner;
+  const cur = (p) => (path === p || (p === "/dars" && path.startsWith("/dars")) ? 'aria-current="page"' : "");
   $top.innerHTML = `
-    <header class="topbar ${teacher ? "teacher" : ""}">
+    <header class="topbar ${teacher || learner ? "teacher" : ""}">
       <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true"></span>bilim</a>
       ${teacher ? `<nav class="topnav" aria-label="menu">
         <a href="#/dashboard" ${cur("/dashboard")}>${tt("nav_games")}</a>
         <a href="#/new" ${cur("/new")}>${tt("nav_new")}</a>
+        <a href="#/dars" ${cur("/dars")}>${tt("nav_dars")}</a>
+      </nav>` : ""}
+      ${learner ? `<nav class="topnav" aria-label="menu">
+        <a href="#/dars" ${cur("/dars")}>${tt("nav_my_courses")}</a>
       </nav>` : ""}
       <div class="topbar-right">
         <div class="lang-switch" role="group" aria-label="Til / Язык">
           <button type="button" data-lang="uz" aria-pressed="${getLang() === "uz"}">UZ</button>
           <button type="button" data-lang="ru" aria-pressed="${getLang() === "ru"}">RU</button>
         </div>
-        ${teacher ? `<button type="button" class="btn small ghost" id="logoutBtn">${tt("nav_logout")}</button>` : ""}
+        ${teacher || learner ? `<button type="button" class="btn small ghost" id="logoutBtn">${tt("nav_logout")}</button>` : ""}
         ${!session && !student && path !== "/login" ? `<a class="btn small ghost" href="#/login">${tt("nav_teacher")}</a>` : ""}
       </div>
     </header>`;
@@ -259,12 +269,12 @@ const routes = [
   [/^\/join\/(\d{6})$/, viewJoin],
   [/^\/play$/, viewPlay],
   [/^\/login$/, viewLogin],
-  [/^\/dashboard$/, viewDashboard, true],
-  [/^\/new$/, viewNew, true],
-  [/^\/edit\/([\w-]+)$/, viewEdit, true],
-  [/^\/game\/([\w-]+)$/, viewWatch, true],
-  [/^\/screen\/([\w-]+)$/, viewScreen, true],
-  [/^\/report\/([\w-]+)$/, viewReport, true],
+  [/^\/dashboard$/, viewDashboard, true, true],
+  [/^\/new$/, viewNew, true, true],
+  [/^\/edit\/([\w-]+)$/, viewEdit, true, true],
+  [/^\/game\/([\w-]+)$/, viewWatch, true, true],
+  [/^\/screen\/([\w-]+)$/, viewScreen, true, true],
+  [/^\/report\/([\w-]+)$/, viewReport, true, true],
 ];
 
 async function route() {
@@ -283,8 +293,8 @@ async function route() {
     newCache = null;
   }
   let path = location.hash.replace(/^#/, "") || "/";
-  if (/access_token=|error_description=|type=signup/.test(path)) path = session ? "/dashboard" : "/login";
-  for (const [re, fn, needAuth] of routes) {
+  if (/access_token=|error_description=|type=signup/.test(path)) path = session ? (isStudentUser() ? "/dars" : "/dashboard") : "/login";
+  for (const [re, fn, needAuth, teacherOnly] of routes) {
     const m = path.match(re);
     if (!m) continue;
     if (needAuth && !session) {
@@ -292,6 +302,10 @@ async function route() {
         sessionStorage.setItem("bilim_after_login", path);
       } catch {}
       location.hash = "#/login";
+      return;
+    }
+    if (teacherOnly && isStudentUser()) {
+      location.hash = "#/dars";
       return;
     }
     renderTop(path);
@@ -326,8 +340,10 @@ function viewHome() {
         <p class="lead">${tt("home_lead")}</p>
         <div class="hero-teacher">
           <span class="muted">${tt("home_teacher_q")}</span>
-          <a class="btn ghost" href="${session ? "#/new" : "#/login"}">${tt("home_teacher_cta")}</a>
-          ${session ? `<a href="#/dashboard">${tt("nav_games")}</a>` : ""}
+          ${session && isStudentUser()
+            ? `<a class="btn ghost" href="#/dars">${tt("nav_my_courses")}</a>`
+            : `<a class="btn ghost" href="${session ? "#/new" : "#/login"}">${tt("home_teacher_cta")}</a>
+          ${session ? `<a href="#/dashboard">${tt("nav_games")}</a>` : ""}`}
         </div>
       </div>
       <form class="sheet pin-form stack" id="pinForm" novalidate>
@@ -433,7 +449,7 @@ async function viewJoin({ live }, pin) {
       </div>
       <div class="field">
         <label for="pname">${tt("play_name_label")}</label>
-        <input id="pname" type="text" maxlength="40" autocomplete="name" placeholder="${tt("play_name_ph")}" value="${esc(saved?.name || "")}">
+        <input id="pname" type="text" maxlength="40" autocomplete="name" placeholder="${tt("play_name_ph")}" value="${esc(saved?.name || session?.user?.user_metadata?.full_name || "")}">
       </div>
       <div id="joinErr"></div>
       <button class="btn big block" type="submit">${tt("play_start")}</button>
@@ -744,16 +760,28 @@ async function viewPlay({ live }) {
 // ---------------------------------------------------------------------
 function viewLogin() {
   if (session) {
-    location.hash = "#/dashboard";
+    location.hash = isStudentUser() ? "#/dars" : "#/dashboard";
     return;
   }
-  let mode = "login";
+  let wantRole = "teacher";
+  try {
+    wantRole = sessionStorage.getItem("bilim_signup_role") === "student" ? "student" : "teacher";
+  } catch {}
+  let mode = wantRole === "student" ? "signup" : "login";
   const draw = () => {
     $app.innerHTML = `
     <div class="page narrow" style="max-width:520px">
       <form class="sheet stack" id="authForm" novalidate>
-        <h1 style="font-size:1.8rem">${tt(mode === "login" ? "auth_title_login" : "auth_title_signup")}</h1>
-        ${mode === "signup" ? `<div class="field"><label for="aName">${tt("auth_name")}</label><input id="aName" type="text" autocomplete="name" maxlength="60"></div>` : ""}
+        <h1 style="font-size:1.8rem">${tt(mode === "login" ? "auth_title_login_any" : "auth_title_signup")}</h1>
+        ${mode === "signup" ? `
+          <fieldset class="field" style="border:0;padding:0;margin:0">
+            <legend style="font-weight:600;margin-bottom:6px">${tt("auth_role")}</legend>
+            <div class="checks">
+              <label class="check"><input type="radio" name="aRole" value="teacher" ${wantRole === "teacher" ? "checked" : ""}>${tt("role_teacher")}</label>
+              <label class="check"><input type="radio" name="aRole" value="student" ${wantRole === "student" ? "checked" : ""}>${tt("role_student")}</label>
+            </div>
+          </fieldset>
+          <div class="field"><label for="aName">${tt("auth_name")}</label><input id="aName" type="text" autocomplete="name" maxlength="60"></div>` : ""}
         <div class="field"><label for="aEmail">${tt("auth_email")}</label><input id="aEmail" type="email" autocomplete="email"></div>
         <div class="field"><label for="aPass">${tt("auth_password")}</label>
           <input id="aPass" type="password" autocomplete="${mode === "login" ? "current-password" : "new-password"}" minlength="6">
@@ -782,8 +810,9 @@ function viewLogin() {
           session = data.session;
         } else {
           const full_name = $("#aName").value.trim();
+          const role = $('input[name="aRole"]:checked')?.value === "student" ? "student" : "teacher";
           const { data, error } = await sb.auth.signUp({
-            email, password, options: { data: { full_name }, emailRedirectTo: baseUrl() },
+            email, password, options: { data: { full_name, role }, emailRedirectTo: baseUrl() },
           });
           if (error) throw error;
           if (!data.session) {
@@ -794,10 +823,11 @@ function viewLogin() {
           }
           session = data.session;
         }
-        let next = "/dashboard";
+        let next = isStudentUser() ? "/dars" : "/dashboard";
         try {
           next = sessionStorage.getItem("bilim_after_login") || next;
           sessionStorage.removeItem("bilim_after_login");
+          sessionStorage.removeItem("bilim_signup_role");
         } catch {}
         location.hash = "#" + next;
       } catch (err) {
@@ -1143,7 +1173,7 @@ async function viewEdit({ live }, id) {
   $app.innerHTML = `
   <div class="page narrow">
     <div class="row between" style="margin-bottom:16px">
-      <a href="#/dashboard">${tt("nav_games")}</a>
+      ${g.course_id ? `<a href="#/dars/${esc(g.course_id)}">${tt("nav_dars")}</a>` : `<a href="#/dashboard">${tt("nav_games")}</a>`}
       <span class="pill ${esc(g.status)}">${tt("st_" + g.status)}</span>
     </div>
     <div class="sheet stack">
@@ -1449,7 +1479,7 @@ async function viewWatch({ live }, id) {
     $app.innerHTML = `
     <div class="page">
       <div class="row between" style="margin-bottom:12px">
-        <a href="#/dashboard">${tt("nav_games")}</a>
+        ${g.course_id ? `<a href="#/dars/${esc(g.course_id)}">${tt("nav_dars")}</a>` : `<a href="#/dashboard">${tt("nav_games")}</a>`}
         <span class="pill ${esc(g.status)}">${tt("st_" + g.status)}</span>
       </div>
       <h1 style="font-size:clamp(1.6rem,3.5vw,2.4rem);margin-bottom:20px">${esc(g.title || "—")}</h1>
@@ -1655,6 +1685,18 @@ async function viewReport({ live }, id) {
     }
   });
 }
+
+// ---------------------------------------------------------------------
+// "Alohida dars" bo'limi (kurslar) — course.js
+// ---------------------------------------------------------------------
+routes.push(...courseRoutes({
+  sb, t, tt, esc, $, $$, rpc, toast, errBox, errMsg, loadingView, aiGenerate, readFileText,
+  qrSvg, pinCells, every, onCleanup, getLang, fmtDate, baseUrl, loadScript,
+  TYPES, MAX_MATERIAL,
+  session: () => session,
+  isStudent: isStudentUser,
+  setSaveHook: (fn) => (saveHook = fn),
+}));
 
 // ---------------------------------------------------------------------
 // Ishga tushirish
