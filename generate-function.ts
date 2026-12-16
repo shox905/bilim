@@ -12,7 +12,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const DEFAULT_MODELS = ["gemini-flash-latest", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
+const DEFAULT_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
 const TYPES = ["mcq", "tf", "fill", "match", "order"];
 const MAX_MATERIAL = 60000;
 
@@ -29,7 +29,10 @@ async function getUser(req: Request) {
   const url = Deno.env.get("SUPABASE_URL");
   const anon = Deno.env.get("SUPABASE_ANON_KEY") || req.headers.get("apikey") || "";
   if (!auth.startsWith("Bearer ") || !url) return null;
-  const res = await fetch(`${url}/auth/v1/user`, { headers: { Authorization: auth, apikey: anon } });
+  const res = await fetch(`${url}/auth/v1/user`, {
+    headers: { Authorization: auth, apikey: anon },
+    signal: AbortSignal.timeout(10000),
+  });
   if (!res.ok) return null;
   const user = await res.json();
   return user?.id ? user : null;
@@ -138,46 +141,114 @@ function parseJson(text: string) {
   }
 }
 
-async function callGemini(key: string, prompt: string) {
-  const models = (Deno.env.get("GEMINI_MODEL") || "").split(",").map((m) => m.trim()).filter(Boolean);
-  const list = models.length ? models : DEFAULT_MODELS;
-  let lastError = "no_model";
-  for (const model of list) {
+const MODEL_RE = /^gemini-(\d+(?:\.\d+)?)-flash(-lite)?$/;
+let modelCache: string[] | null = null;
+
+// Kalit uchun ochiq bo'lgan Flash modellarini Google'dan so'rab oladi (eng yangisi birinchi).
+async function discoverModels(key: string): Promise<string[]> {
+  if (modelCache) return modelCache;
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+      headers: { "x-goog-api-key": key },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) {
+      console.log(`model list: HTTP ${r.status}`);
+      return [];
+    }
+    const d = await r.json();
+    const names: string[] = (d.models || [])
+      .filter((m: any) => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map((m: any) => String(m.name || "").replace(/^models\//, ""));
+    const flash = names.filter((n) => MODEL_RE.test(n)).sort((a, b) => {
+      const [, va, la] = a.match(MODEL_RE)!;
+      const [, vb, lb] = b.match(MODEL_RE)!;
+      return Number(vb) - Number(va) || (la ? 1 : 0) - (lb ? 1 : 0);
+    });
+    modelCache = flash;
+    console.log(`models: ${flash.join(", ")}`);
+    return flash;
+  } catch (e) {
+    console.log(`model list failed: ${String(e)}`);
+    return [];
+  }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Bitta modelga so'rov: band bo'lsa qayta uradi.
+async function runModel(key: string, model: string, prompt: string, signal: AbortSignal) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const gen: Record<string, unknown> = { responseMimeType: "application/json", temperature: 0.7 };
+    const t0 = Date.now();
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.7 },
-      }),
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: gen }),
+      signal,
     });
-    if (res.status === 429) return { error: "rate_limited" };
-    if (res.status === 400 || res.status === 401 || res.status === 403) {
-      const t = await res.text();
-      if (/API key|API_KEY|permission|PERMISSION/i.test(t)) return { error: "bad_key", detail: t.slice(0, 300) };
-      lastError = `gemini_${res.status}`;
+    console.log(`gemini ${model}: HTTP ${res.status} after ${Date.now() - t0}ms`);
+    if (res.ok) {
+      const data = await res.json();
+      const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("");
+      if (text) return { text, model };
+      throw new Error("empty");
+    }
+    const body = await res.text();
+    console.log(`gemini ${model}: ${body.slice(0, 200).replace(/\s+/g, " ")}`);
+    if ((res.status === 400 || res.status === 401 || res.status === 403) && /API key|API_KEY|permission|PERMISSION/i.test(body)) {
+      throw new Error("bad_key");
+    }
+    if (res.status === 429) throw new Error("rate_limited");
+    if (res.status === 503 || res.status === 500) {
+      await sleep(1500);
       continue;
     }
-    if (!res.ok) {
-      lastError = `gemini_${res.status}`;
-      continue; // masalan 404: bu model yo'q — keyingisini sinaymiz
-    }
-    const data = await res.json();
-    const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("");
-    if (!text) {
-      lastError = "empty";
-      continue;
-    }
-    return { text, model };
+    throw new Error(`gemini_${res.status}`);
   }
-  return { error: lastError };
+  throw new Error("busy");
+}
+
+// Bir nechta modelga parallel so'rov yuboradi, birinchi kelgan javobni oladi.
+async function callGemini(key: string, prompt: string): Promise<{ text: string; model: string } | { error: string }> {
+  const fixed = (Deno.env.get("GEMINI_MODEL") || "").split(",").map((m) => m.trim()).filter(Boolean);
+  let pool: string[];
+  if (fixed.length) {
+    pool = fixed.slice(0, 3);
+  } else {
+    const found = await discoverModels(key);
+    pool = found.slice(0, 5);
+    if (!pool.length) pool = DEFAULT_MODELS;
+  }
+  console.log(`racing: ${pool.join(", ")}`);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 100000);
+  try {
+    return await Promise.any(pool.map((m) => runModel(key, m, prompt, ctrl.signal)));
+  } catch (agg) {
+    const msgs = ((agg as AggregateError).errors || []).map((e: any) => String(e?.message || e));
+    console.log(`all models failed: ${msgs.join(" | ")}`);
+    const code = ["bad_key", "rate_limited", "busy"].find((c) => msgs.includes(c)) ||
+      (msgs.some((m) => /abort|timed out/i.test(m)) ? "timeout" : msgs[0] || "no_model");
+    return { error: code };
+  } finally {
+    clearTimeout(timer);
+    ctrl.abort();
+  }
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
 
-  const user = await getUser(req);
+  const t0 = Date.now();
+  let user = null;
+  try {
+    user = await getUser(req);
+  } catch (e) {
+    console.log(`auth check failed: ${String(e)}`);
+  }
+  console.log(`auth check: ${user ? "ok" : "no user"} after ${Date.now() - t0}ms`);
   if (!user) return json({ error: "unauthorized" }, 401);
 
   const key = Deno.env.get("GEMINI_API_KEY");
@@ -189,6 +260,8 @@ Deno.serve(async (req) => {
   } catch {
     return json({ error: "bad_request" }, 400);
   }
+
+  if (body.debug === "models") return json({ models: await discoverModels(key) });
 
   const material = str(body.material).slice(0, MAX_MATERIAL);
   const topic = str(body.topic).slice(0, 500);
