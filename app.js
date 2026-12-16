@@ -1,9 +1,9 @@
 // =====================================================================
 // Bilim — dars o'yinlari platformasi
 // =====================================================================
-import { t, getLang, setLang } from "./i18n.js?v=20261216b";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=20261216b";
-import { courseRoutes } from "./course.js?v=20261216b";
+import { t, getLang, setLang } from "./i18n.js?v=20261216c";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=20261216c";
+import { courseRoutes } from "./course.js?v=20261216c";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
@@ -54,7 +54,7 @@ function toast(msg) {
 
 function errMsg(e) {
   const m = (e && (e.message || e.error_description || e.error)) || String(e || "");
-  const codes = ["game_not_found", "game_closed", "name_required", "already_answered", "bad_player", "no_key", "bad_key", "rate_limited", "no_questions", "unauthorized", "busy", "timeout", "course_not_found", "not_member", "login_required", "not_allowed"];
+  const codes = ["game_not_found", "game_closed", "name_required", "already_answered", "bad_player", "no_key", "bad_key", "rate_limited", "no_questions", "unauthorized", "busy", "timeout", "course_not_found", "not_member", "login_required", "not_allowed", "bad_index"];
   for (const c of codes) if (m.includes(c)) return t("e_" + c);
   if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return t("e_network");
   if (/Invalid login credentials/i.test(m)) return t("e_invalid_credentials");
@@ -502,6 +502,8 @@ async function viewPlay({ live }) {
 
   const qs = st.questions || [];
   const n = qs.length;
+  const home = st.mode === "home";
+  const courseId = st.game?.course_id || me.course_id || null;
   const done = new Set((st.answered || []).map((a) => a.q));
   let score = st.score || 0;
   let correct = st.correct || 0;
@@ -517,7 +519,7 @@ async function viewPlay({ live }) {
         <div class="play-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done.size}"><i style="width:${n ? (done.size / n) * 100 : 0}%"></i></div>
         <span class="play-score">${tt("play_score", { n: score })}</span>
       </div>
-      <div class="play-meta"><span>${tt("play_q_of", { i: i + 1, n })}</span><span>${tt("t_" + qs[i].type)}</span></div>`;
+      <div class="play-meta"><span>${tt("play_q_of", { i: i + 1, n })}${home ? ` <b class="hp-tag">${tt("hp_badge")}</b>` : ""}</span><span>${tt("t_" + qs[i].type)}</span></div>`;
   }
 
   async function showResult() {
@@ -538,16 +540,30 @@ async function viewPlay({ live }) {
       <div class="score">${tt("play_done_score", { n: score })}</div>
       <p class="muted">${tt("play_done_correct", { c: correct, n })}</p>
       ${lb && lb.total ? `<p style="margin-top:6px;font-weight:600">${tt("play_rank", { rank: lb.rank, total: lb.total })}</p>` : ""}
+      ${home ? `<p class="muted small" style="margin-top:6px">${tt("hp_note")}</p>` : ""}
       ${lb && lb.top?.length ? `
-        <h3 style="margin-top:24px;text-align:left">${tt("play_top")}</h3>
+        <h3 style="margin-top:24px;text-align:left">${tt(home ? "hp_top" : "play_top")}</h3>
         <ol class="top-list">${lb.top.map((r, k) => `<li class="${r.me ? "me" : ""}"><span>${k + 1}. ${esc(r.name)}</span><b>${esc(r.score)}</b></li>`).join("")}</ol>` : ""}
       <div class="row" style="justify-content:center;margin-top:24px">
-        <button class="btn" id="again">${tt("play_again")}</button>
-        <a class="btn ghost" href="#/" id="home">${tt("play_home")}</a>
+        <button class="btn" id="again">${tt(home ? "hp_again" : "play_again")}</button>
+        ${courseId && session ? `<a class="btn ghost" href="#/dars/${esc(courseId)}" id="home">${tt("hp_back_course")}</a>`
+          : `<a class="btn ghost" href="#/" id="home">${tt("play_home")}</a>`}
       </div>`;
-    $("#again").addEventListener("click", () => {
-      clearPlayer();
-      location.hash = `#/join/${me.pin}`;
+    $("#again").addEventListener("click", async () => {
+      if (!home) {
+        clearPlayer();
+        location.hash = `#/join/${me.pin}`;
+        return;
+      }
+      $("#again").disabled = true;
+      try {
+        const r = await rpc("home_start", { p_game: me.game_id });
+        savePlayer({ ...me, player_id: r.player_id, token: r.token, finished: false });
+        route();
+      } catch (e) {
+        toast(errMsg(e));
+        $("#again").disabled = false;
+      }
     });
     $("#home").addEventListener("click", () => clearPlayer());
   }
@@ -744,7 +760,7 @@ async function viewPlay({ live }) {
     }
   }
 
-  if (st.game?.status !== "active" && nextIndex() !== -1) {
+  if (!home && st.game?.status !== "active" && nextIndex() !== -1) {
     $app.innerHTML = `<div class="page play"><div class="sheet stack">${errBox(t("e_game_closed"))}
       <a class="btn ghost" href="#/">${tt("play_home")}</a></div></div>`;
     return;
@@ -1430,12 +1446,13 @@ function playerStatus(p) {
 
 async function fetchResults(id) {
   const [{ data: players, error: e1 }, { data: answers, error: e2 }] = await Promise.all([
-    sb.from("players").select("id,name,score,correct,answered,started_at,finished_at,last_seen").eq("game_id", id).order("score", { ascending: false }),
+    sb.from("players").select("id,name,score,correct,answered,started_at,finished_at,last_seen").eq("game_id", id).eq("mode", "live").order("score", { ascending: false }),
     sb.from("answers").select("player_id,q_index,is_correct,time_ms").eq("game_id", id).limit(10000),
   ]);
   if (e1) throw e1;
   if (e2) throw e2;
-  return { players: players || [], answers: answers || [] };
+  const liveIds = new Set((players || []).map((p) => p.id));
+  return { players: players || [], answers: (answers || []).filter((a) => liveIds.has(a.player_id)) };
 }
 
 function qStats(questions, answers) {
@@ -1694,6 +1711,7 @@ routes.push(...courseRoutes({
   TYPES, MAX_MATERIAL,
   session: () => session,
   isStudent: isStudentUser,
+  savePlayer,
   setSaveHook: (fn) => (saveHook = fn),
 }));
 

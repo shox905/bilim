@@ -1,7 +1,7 @@
 // =====================================================================
 // Bilim — "Alohida dars" bo'limi: kurslar, haftalik mavzular, talabalar
 // =====================================================================
-import { addStrings } from "./i18n.js?v=20261216b";
+import { addStrings } from "./i18n.js?v=20261216c";
 
 addStrings({
   uz: {
@@ -94,6 +94,41 @@ addStrings({
     st_login_needed: "Kursga qo'shilish uchun talaba sifatida ro'yxatdan o'ting yoki kiring.",
     st_signup: "Talaba sifatida ro'yxatdan o'tish",
     st_login: "Kirish",
+    st_home_play: "Uyda mashq qilish",
+    st_home_best: "Uyda eng yaxshisi: {c}/{n}",
+    cf_title: "Kartochkalar",
+    cf_hint: "Talabalar kartochkalarni uyda takrorlaydi: bilganlari keyinroq, bilmaganlari ertasi kuni yana chiqadi. Kartochkalar shu haftaning birinchi mashg'uloti darsda boshlangandan keyin talabalarga ochiladi.",
+    cf_add: "Kartochka qo'shish",
+    cf_save: "Kartochkalarni saqlash",
+    cf_front: "Atama yoki savol",
+    cf_back: "Javob yoki ta'rif",
+    cf_empty: "Hali kartochka yo'q. AI mavzu va ma'ruza matnidan tayyorlab beradi yoki o'zingiz qo'shing.",
+    cf_replace_confirm: "Hozirgi kartochkalar AI tayyorlagan yangilari bilan almashtiriladi. Davom etasizmi?",
+    cf_delete: "{n}-kartochkani o'chirish",
+    cf_count: "{n} ta kartochka",
+    cards_title_week: "{n}-hafta kartochkalari",
+    cards_title_due: "Bugun takrorlash",
+    cards_study: "Kartochkalarni o'rganish",
+    cards_due_btn: "Bugun takrorlash ({n})",
+    cards_due_none: "Bugun takrorlanadigan kartochka yo'q",
+    cards_none_due: "Bugun takrorlash kerak bo'lgan kartochka qolmadi. Ertaga yana kiring.",
+    cards_none_week: "Bu haftada kartochka yo'q.",
+    cards_q: "Savol",
+    cards_a: "Javob",
+    cards_flip: "Javobni ko'rish",
+    cards_knew: "Bildim",
+    cards_didnt: "Bilmadim",
+    cards_level: "Daraja: {n} / 5",
+    cards_keys: "Klaviatura: probel — javob, 1 — bilmadim, 2 — bildim",
+    cards_done_t: "Takrorlash tugadi",
+    cards_done_d: "Bildingiz: {k}. Yana takrorlanadi: {m}.",
+    cards_again: "Yana bir bor",
+    xp_title: "Haftalik reyting",
+    xp_week: "XP shu hafta",
+    xp_rank: "o'rin",
+    xp_total: "jami XP",
+    xp_empty: "Bu hafta hali hech kim XP to'plamagan.",
+    xp_rules: "XP: darsdagi o'yinda har bir to'g'ri javob — 10, uyda mashqda — 5 (har bir o'yin uchun kuniga bir marta), har bir kartochka takrori — 2 (kuniga bir marta). Reyting har dushanba yangilanadi.",
   },
   ru: {
     nav_dars: "Отдельный урок",
@@ -185,16 +220,70 @@ addStrings({
     st_login_needed: "Чтобы записаться на курс, зарегистрируйтесь или войдите как студент.",
     st_signup: "Регистрация студента",
     st_login: "Войти",
+    st_home_play: "Тренироваться дома",
+    st_home_best: "Лучшее дома: {c}/{n}",
+    cf_title: "Карточки",
+    cf_hint: "Студенты повторяют карточки дома: знакомые появляются реже, незнакомые — снова на следующий день. Карточки открываются студентам после того, как на занятии запущена первая игра этой недели.",
+    cf_add: "Добавить карточку",
+    cf_save: "Сохранить карточки",
+    cf_front: "Термин или вопрос",
+    cf_back: "Ответ или определение",
+    cf_empty: "Карточек пока нет. ИИ подготовит их по теме и тексту лекции, или добавьте сами.",
+    cf_replace_confirm: "Текущие карточки будут заменены новыми от ИИ. Продолжить?",
+    cf_delete: "Удалить карточку {n}",
+    cf_count: "Карточек: {n}",
+    cards_title_week: "Карточки {n}-й недели",
+    cards_title_due: "Повторить сегодня",
+    cards_study: "Учить карточки",
+    cards_due_btn: "Повторить сегодня ({n})",
+    cards_due_none: "На сегодня повторять нечего",
+    cards_none_due: "На сегодня карточек для повторения не осталось. Загляните завтра.",
+    cards_none_week: "На этой неделе карточек нет.",
+    cards_q: "Вопрос",
+    cards_a: "Ответ",
+    cards_flip: "Показать ответ",
+    cards_knew: "Знаю",
+    cards_didnt: "Не знаю",
+    cards_level: "Уровень: {n} / 5",
+    cards_keys: "Клавиатура: пробел — ответ, 1 — не знаю, 2 — знаю",
+    cards_done_t: "Повторение окончено",
+    cards_done_d: "Знали: {k}. Повторим ещё: {m}.",
+    cards_again: "Ещё раз",
+    xp_title: "Рейтинг недели",
+    xp_week: "XP за неделю",
+    xp_rank: "место",
+    xp_total: "всего XP",
+    xp_empty: "На этой неделе ещё никто не набрал XP.",
+    xp_rules: "XP: в игре на занятии каждый верный ответ — 10, на домашней тренировке — 5 (за каждую игру раз в день), каждое повторение карточки — 2 (раз в день). Рейтинг обновляется каждый понедельник.",
   },
 });
 
 export function courseRoutes(ctx) {
   const { sb, t, tt, esc, $, $$, rpc, toast, errBox, errMsg, loadingView, aiGenerate, readFileText,
-    qrSvg, pinCells, every, getLang, fmtDate, baseUrl, loadScript, TYPES, MAX_MATERIAL } = ctx;
+    qrSvg, pinCells, every, getLang, fmtDate, baseUrl, loadScript, TYPES, MAX_MATERIAL, savePlayer } = ctx;
 
   const kindLabel = (k) => t(k === "seminar" ? "cp_kind_seminar" : "cp_kind_lecture");
   const courseJoinUrl = (code) => `${baseUrl()}#/dars/join/${code}`;
   const qCount = (g) => (Array.isArray(g.questions) ? g.questions.length : g.count || 0);
+  const newCardId = () => {
+    try {
+      return crypto.randomUUID().replace(/-/g, "").slice(0, 10);
+    } catch {
+      return Math.random().toString(36).slice(2, 12);
+    }
+  };
+  const cleanCards = (list) => (list || [])
+    .map((c) => ({ id: c.id || newCardId(), front: String(c.front || "").trim().slice(0, 200), back: String(c.back || "").trim().slice(0, 600) }))
+    .filter((c) => c.front && c.back);
+
+  // Haftalik reyting ro'yxati (o'qituvchi va talaba uchun)
+  function leaderboardHtml(lb) {
+    const top = lb?.top || [];
+    return `<h2>${tt("xp_title")}</h2>
+      ${top.length ? `<ol class="top-list">${top.map((r, k) => `<li class="${r.me ? "me" : ""}"><span>${k + 1}. ${esc(r.name)}</span><b>${esc(r.xp)} XP</b></li>`).join("")}</ol>`
+        : `<p class="muted">${tt("xp_empty")}</p>`}
+      <p class="muted small">${tt("xp_rules")}</p>`;
+  }
 
   function weekItems(course, w) {
     const pad = (arr, n) => {
@@ -496,11 +585,12 @@ export function courseRoutes(ctx) {
   async function viewCourse({ live }, id) {
     if (ctx.isStudent()) return viewCourseStudent({ live }, id);
     loadingView();
-    const [cRes, wRes, gRes, mRes] = await Promise.all([
+    const [cRes, wRes, gRes, mRes, lb] = await Promise.all([
       sb.from("courses").select("*").eq("id", id).maybeSingle(),
       sb.from("course_weeks").select("*").eq("course_id", id).order("week_no"),
       sb.from("games").select("id,title,week_no,kind,status,pin,questions,settings,created_at").eq("course_id", id),
       sb.from("course_members").select("user_id", { count: "exact", head: true }).eq("course_id", id),
+      rpc("course_leaderboard", { p_course: id }).catch(() => null),
     ]);
     if (!live()) return;
     if (cRes.error) throw cRes.error;
@@ -515,8 +605,11 @@ export function courseRoutes(ctx) {
       wk = Math.min(Math.max(Number(sessionStorage.getItem(key)) || 1, 1), course.weeks);
     } catch {}
     const busy = new Set();
+    let cards = [];
+    let cardsWk = 0;
+    let cardsBusy = false;
 
-    const weekRow = (n) => weeks.find((w) => w.week_no === n) || { week_no: n, topic: "", lectures: [], seminars: [], material: "" };
+    const weekRow = (n) => weeks.find((w) => w.week_no === n) || { week_no: n, topic: "", lectures: [], seminars: [], material: "", flashcards: [] };
     const gameFor = (n, item) => games.find((g) => g.week_no === n && g.kind === item.kind && Number(g.settings?.item ?? 0) === item.i);
     const weekReady = (n) => games.some((g) => g.week_no === n && qCount(g) > 0);
 
@@ -547,9 +640,32 @@ export function courseRoutes(ctx) {
       </div>`;
     };
 
+    const drawCards = () => {
+      const box = $("#cardsBox");
+      if (!box) return;
+      box.innerHTML = `
+        <div class="row">
+          <button type="button" class="btn small" id="cfAi" ${cardsBusy ? "disabled" : ""}>${tt("cp_prepare")}</button>
+          <button type="button" class="btn small ghost" id="cfAdd" ${cardsBusy ? "disabled" : ""}>${tt("cf_add")}</button>
+          <button type="button" class="btn small ghost" id="cfSave" ${cardsBusy ? "disabled" : ""}>${tt("cf_save")}</button>
+          <span id="cfMsg" class="small muted">${cardsBusy ? `<span class="row"><span class="spinner" style="width:16px;height:16px;border-width:2px"></span>${tt("cp_preparing")}</span>` : cards.length ? tt("cf_count", { n: cards.length }) : ""}</span>
+        </div>
+        ${cards.length ? `<div class="card-edits">${cards.map((c, k) => `
+          <div class="card-edit" data-k="${k}">
+            <span class="n">${k + 1}</span>
+            <input type="text" data-f="front" maxlength="200" value="${esc(c.front)}" aria-label="${tt("cf_front")} ${k + 1}" placeholder="${tt("cf_front")}">
+            <textarea data-f="back" rows="2" maxlength="600" aria-label="${tt("cf_back")} ${k + 1}" placeholder="${tt("cf_back")}">${esc(c.back)}</textarea>
+            <button type="button" class="icon-btn" data-cdel="${k}" aria-label="${tt("cf_delete", { n: k + 1 })}">×</button>
+          </div>`).join("")}</div>` : `<p class="muted small">${tt("cf_empty")}</p>`}`;
+    };
+
     const drawWeek = () => {
       const w = weekRow(wk);
       const items = weekItems(course, w);
+      if (cardsWk !== wk) {
+        cards = cleanCards(w.flashcards);
+        cardsWk = wk;
+      }
       $("#weekTabs").innerHTML = Array.from({ length: course.weeks }, (_, i) => i + 1).map((n) =>
         `<button type="button" data-wk="${n}" aria-pressed="${n === wk}" class="${weekReady(n) ? "has" : ""}">${n}</button>`).join("");
       $("#weekBox").innerHTML = `
@@ -573,14 +689,19 @@ export function courseRoutes(ctx) {
           <h3 style="margin-top:8px">${tt("cp_activities")}</h3>
           ${items.length ? `<div class="act-grid">${items.map((it) => cardHtml(wk, it)).join("")}</div>` : `<p class="muted">${tt("cp_no_items")}</p>`}
           <div id="actMsg"></div>
+          <h3 style="margin-top:8px">${tt("cf_title")}</h3>
+          <p class="muted small">${tt("cf_hint")}</p>
+          <div id="cardsBox" class="stack"></div>
         </div>`;
+      drawCards();
       bindWeek();
     };
 
     async function saveWeek(silent) {
       const w = weekRow(wk);
+      if (cardsWk === wk) cards = cleanCards(cards);
       const payload = { course_id: id, week_no: wk, topic: $("#wTopic").value.trim(), material: $("#wMat").value.slice(0, MAX_MATERIAL),
-        lectures: w.lectures || [], seminars: w.seminars || [] };
+        lectures: w.lectures || [], seminars: w.seminars || [], flashcards: cardsWk === wk ? cards : (w.flashcards || []) };
       const { data, error } = await sb.from("course_weeks").upsert(payload, { onConflict: "course_id,week_no" }).select("*").single();
       if (error) throw error;
       const idx = weeks.findIndex((x) => x.week_no === wk);
@@ -619,7 +740,71 @@ export function courseRoutes(ctx) {
       if (live() && wk === n) drawWeek();
     }
 
+    async function prepareCards() {
+      if (cardsBusy) return;
+      if (cards.length && !confirm(t("cf_replace_confirm"))) return;
+      const n = wk;
+      const w = weekRow(n);
+      cardsBusy = true;
+      drawCards();
+      try {
+        await saveWeek(true);
+        const topic = [course.title, w.topic, ...(w.lectures || []), ...(w.seminars || [])].filter(Boolean).join(". ");
+        const r = await aiGenerate({ mode: "cards", topic, material: (w.material || "").trim(), lang: course.lang, count: 12 });
+        if (wk !== n) return;
+        cards = cleanCards(r.cards);
+        await saveWeek(true);
+        cardsBusy = false;
+        if (live() && wk === n) {
+          drawCards();
+          $("#cfMsg").textContent = `${t("saved")}: ${t("cf_count", { n: cards.length })}`;
+        }
+      } catch (err) {
+        cardsBusy = false;
+        if (live() && wk === n) {
+          drawCards();
+          $("#cfMsg").innerHTML = errBox(err);
+        }
+      } finally {
+        cardsBusy = false;
+      }
+    }
+
     function bindWeek() {
+      const cbox = $("#cardsBox");
+      cbox.addEventListener("input", (e) => {
+        const row = e.target.closest("[data-k]");
+        if (!row || !e.target.dataset.f) return;
+        const c = cards[Number(row.dataset.k)];
+        if (c) c[e.target.dataset.f] = e.target.value;
+      });
+      cbox.addEventListener("click", async (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.id === "cfAi") return prepareCards();
+        if (b.id === "cfAdd") {
+          cards.push({ id: newCardId(), front: "", back: "" });
+          drawCards();
+          $$("#cardsBox .card-edit input").pop()?.focus();
+          return;
+        }
+        if (b.dataset.cdel !== undefined) {
+          cards.splice(Number(b.dataset.cdel), 1);
+          drawCards();
+          return;
+        }
+        if (b.id === "cfSave") {
+          b.disabled = true;
+          try {
+            await saveWeek(true);
+            drawCards();
+            $("#cfMsg").textContent = `${t("saved")}: ${t("cf_count", { n: cards.length })}`;
+          } catch (err) {
+            $("#cfMsg").innerHTML = errBox(err);
+            b.disabled = false;
+          }
+        }
+      });
       $("#saveWeek").addEventListener("click", async () => {
         try {
           await saveWeek(false);
@@ -711,6 +896,7 @@ export function courseRoutes(ctx) {
       </div>
       <div class="week-tabs" id="weekTabs" role="group" aria-label="${tt("cn_weeks")}"></div>
       <div id="weekBox"></div>
+      <div class="sheet plain stack" id="lbBox">${leaderboardHtml(lb)}</div>
     </div>`;
     $("#weekTabs").addEventListener("click", (e) => {
       const b = e.target.closest("[data-wk]");
@@ -727,9 +913,14 @@ export function courseRoutes(ctx) {
   // Talaba uchun kurs sahifasi
   async function viewCourseStudent({ live }, id) {
     loadingView();
-    const data = await rpc("course_for_student", { p_course: id });
+    const [data, lb0] = await Promise.all([
+      rpc("course_for_student", { p_course: id }),
+      rpc("course_leaderboard", { p_course: id }).catch(() => null),
+    ]);
     if (!live()) return;
     const { course, me, weeks, games } = data;
+    let lb = lb0;
+    let due = Number(data.due) || 0;
     const key = `bilim_week_${id}`;
     let wk = 1;
     try {
@@ -754,9 +945,31 @@ export function courseRoutes(ctx) {
                 <span class="muted">${tt("q_count", { n: g.count })}</span>
               </div>
               ${g.best != null ? `<p class="small" style="margin-top:6px">${tt("st_best", { n: g.best })}</p>` : ""}
-              ${g.status === "active" && g.pin ? `<div style="margin-top:10px"><a class="btn small" href="#/join/${esc(g.pin)}">${tt("st_play")}</a></div>` : ""}
-            </div>`).join("")}</div>` : `<p class="muted">${tt("st_nothing")}</p>`}
+              ${g.home_best != null ? `<p class="small">${tt("st_home_best", { c: g.home_best, n: g.count })}</p>` : ""}
+              <div class="game-actions" style="justify-content:flex-start;margin-top:10px">
+                ${g.status === "active" && g.pin ? `<a class="btn small" href="#/join/${esc(g.pin)}">${tt("st_play")}</a>`
+                  : `<button type="button" class="btn small ghost" data-home="${esc(g.id)}">${tt("st_home_play")}</button>`}
+              </div>
+            </div>`).join("")}
+            ${w.cards ? `<div class="act-card cards-card">
+              <div class="act-kind">${tt("cf_title")}</div>
+              <h3>${tt("cf_count", { n: w.cards })}</h3>
+              <div class="game-actions" style="justify-content:flex-start;margin-top:10px">
+                <a class="btn small" href="#/dars/${esc(id)}/cards/${wk}">${tt("cards_study")}</a>
+              </div>
+            </div>` : ""}</div>` : `<p class="muted">${tt("st_nothing")}</p>`}
+          <div id="homeMsg"></div>
         </div>`;
+    };
+
+    const drawXp = () => {
+      $("#xpPanel").innerHTML = `
+        <div class="xp-stat"><b>${esc(lb?.my_week_xp ?? 0)}</b><span>${tt("xp_week")}</span></div>
+        <div class="xp-stat"><b>${esc(lb?.my_rank ?? "—")}</b><span>${tt("xp_rank")}</span></div>
+        <div class="xp-stat"><b>${esc(lb?.my_total_xp ?? 0)}</b><span>${tt("xp_total")}</span></div>
+        ${due ? `<a class="btn" href="#/dars/${esc(id)}/cards/due">${tt("cards_due_btn", { n: due })}</a>`
+          : `<button type="button" class="btn ghost" disabled>${tt("cards_due_none")}</button>`}`;
+      $("#lbBox").innerHTML = leaderboardHtml(lb);
     };
 
     $("#app").innerHTML = `
@@ -764,9 +977,24 @@ export function courseRoutes(ctx) {
       <div class="row between" style="margin-bottom:12px"><a href="#/dars">${tt("nav_my_courses")}</a></div>
       <h1 style="font-size:clamp(1.6rem,3.5vw,2.4rem)">${esc(course.title)}</h1>
       <p class="muted" style="margin-top:6px">${tt("st_you", { name: me.full_name + (me.group_name ? `, ${me.group_name}` : "") })}</p>
+      <div class="xp-panel" id="xpPanel"></div>
       <div class="week-tabs" id="weekTabs" role="group" aria-label="${tt("cn_weeks")}"></div>
       <div id="weekBox"></div>
+      <div class="sheet plain stack" id="lbBox"></div>
     </div>`;
+    $("#weekBox").addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-home]");
+      if (!b) return;
+      b.disabled = true;
+      try {
+        const r = await rpc("home_start", { p_game: b.dataset.home });
+        savePlayer({ home: true, game_id: b.dataset.home, course_id: id, name: me.full_name, player_id: r.player_id, token: r.token, finished: false });
+        location.hash = "#/play";
+      } catch (err) {
+        b.disabled = false;
+        $("#homeMsg").innerHTML = errBox(err);
+      }
+    });
     $("#weekTabs").addEventListener("click", (e) => {
       const b = e.target.closest("[data-wk]");
       if (!b) return;
@@ -777,12 +1005,18 @@ export function courseRoutes(ctx) {
       drawWeek();
     });
     drawWeek();
+    drawXp();
     every(15000, async () => {
       try {
         const fresh = await rpc("course_for_student", { p_course: id });
         if (!live() || !$("#weekBox")) return;
         games.splice(0, games.length, ...fresh.games);
-        drawWeek();
+        weeks.splice(0, weeks.length, ...fresh.weeks);
+        if (Number(fresh.due) !== due) {
+          due = Number(fresh.due) || 0;
+          drawXp();
+        }
+        if (!document.activeElement?.closest?.("#weekBox")) drawWeek();
       } catch {}
     });
   }
@@ -810,7 +1044,7 @@ export function courseRoutes(ctx) {
         <h1 style="font-size:clamp(1.6rem,3.5vw,2.4rem)">${tt("cp_students", { n: rows.length })}</h1>
         <div class="sheet plain" style="margin-top:16px">
           ${rows.length ? `<div class="table-wrap"><table>
-            <thead><tr><th>#</th><th>${tt("col_name")}</th><th>${tt("cs_group")}</th><th class="num">${tt("cs_played")}</th><th class="num">${tt("cs_avg")}</th><th class="num">${tt("cs_total")}</th><th>${tt("cs_last")}</th><th></th></tr></thead>
+            <thead><tr><th>#</th><th>${tt("col_name")}</th><th>${tt("cs_group")}</th><th class="num">${tt("cs_played")}</th><th class="num">${tt("cs_avg")}</th><th class="num">${tt("cs_total")}</th><th class="num">XP</th><th>${tt("cs_last")}</th><th></th></tr></thead>
             <tbody>${rows.map((r, k) => `<tr>
               <td class="rank ${k < 3 && r.total_score > 0 ? "top" : ""}">${k + 1}</td>
               <td>${esc(r.full_name)}</td>
@@ -818,6 +1052,7 @@ export function courseRoutes(ctx) {
               <td class="num">${r.games_played}/${total}</td>
               <td class="num">${r.avg_pct}%</td>
               <td class="num"><b>${r.total_score}</b></td>
+              <td class="num">${r.xp ?? 0}</td>
               <td class="small">${r.last_active ? esc(fmtDate(r.last_active)) : "—"}</td>
               <td><button type="button" class="btn small danger" data-rm="${esc(r.user_id)}">${tt("cs_remove")}</button></td>
             </tr>`).join("")}</tbody></table></div>` : `<p class="muted">${tt("cs_empty")}</p>`}
@@ -838,10 +1073,10 @@ export function courseRoutes(ctx) {
           await loadScript("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js");
           const X = window.XLSX;
           const wb = X.utils.book_new();
-          const aoa = [["#", t("col_name"), t("cs_group"), t("cs_played"), t("cs_avg") + " %", t("cs_total")],
-            ...rows.map((r, k) => [k + 1, r.full_name, r.group_name, `${r.games_played}/${total}`, r.avg_pct, r.total_score])];
+          const aoa = [["#", t("col_name"), t("cs_group"), t("cs_played"), t("cs_avg") + " %", t("cs_total"), "XP"],
+            ...rows.map((r, k) => [k + 1, r.full_name, r.group_name, `${r.games_played}/${total}`, r.avg_pct, r.total_score, r.xp ?? 0])];
           const ws = X.utils.aoa_to_sheet(aoa);
-          ws["!cols"] = [{ wch: 4 }, { wch: 30 }, { wch: 12 }, { wch: 9 }, { wch: 10 }, { wch: 10 }];
+          ws["!cols"] = [{ wch: 4 }, { wch: 30 }, { wch: 12 }, { wch: 9 }, { wch: 10 }, { wch: 10 }, { wch: 8 }];
           X.utils.book_append_sheet(wb, ws, t("cs_played").slice(0, 31));
           const safe = (course.title || "kurs").replace(/[^\p{L}\p{N} _-]+/gu, "").trim().slice(0, 60) || "kurs";
           X.writeFile(wb, `${safe}.xlsx`);
@@ -942,12 +1177,145 @@ export function courseRoutes(ctx) {
     });
   }
 
+  // -------------------------------------------------------------------
+  // Kartochkalarni takrorlash (talaba)
+  // -------------------------------------------------------------------
+  async function viewCards({ live }, id, which) {
+    loadingView();
+    const isDue = which === "due";
+    const list = await rpc(isDue ? "cards_due" : "cards_for_student", isDue ? { p_course: id } : { p_course: id, p_week: Number(which) });
+    if (!live()) return;
+    const title = isDue ? t("cards_title_due") : t("cards_title_week", { n: which });
+    const back = `<a href="#/dars/${esc(id)}">${tt("hp_back_course")}</a>`;
+    let queue = (list || []).map((c) => ({ ...c, requeued: false }));
+    let pos = 0;
+    let knew = 0;
+    let missed = 0;
+    let flipped = false;
+    let sending = false;
+    const total = () => queue.length;
+
+    const shell = (inner) => {
+      $("#app").innerHTML = `<div class="page cards-page">
+        <div class="row between" style="margin-bottom:12px">${back}</div>
+        <h1 style="font-size:clamp(1.5rem,3.5vw,2.2rem)">${esc(title)}</h1>
+        ${inner}</div>`;
+    };
+
+    if (!queue.length) {
+      shell(`<div class="sheet stack" style="margin-top:16px"><p>${tt(isDue ? "cards_none_due" : "cards_none_week")}</p>
+        <a class="btn ghost" style="align-self:flex-start" href="#/dars/${esc(id)}">${tt("hp_back_course")}</a></div>`);
+      return;
+    }
+
+    const showDone = () => {
+      document.removeEventListener("keydown", onKey);
+      shell(`<div class="sheet plain result" style="margin-top:16px">
+        <h2>${tt("cards_done_t")}</h2>
+        <p class="score" style="margin-top:8px">${tt("cards_done_d", { k: knew, m: missed })}</p>
+        <div class="row" style="justify-content:center;margin-top:20px">
+          <button type="button" class="btn" id="cAgain">${tt("cards_again")}</button>
+          <a class="btn ghost" href="#/dars/${esc(id)}">${tt("hp_back_course")}</a>
+        </div></div>`);
+      $("#cAgain").addEventListener("click", () => viewCards({ live }, id, which));
+    };
+
+    const draw = () => {
+      const c = queue[pos];
+      flipped = false;
+      shell(`
+        <div class="play-head" style="margin-top:14px">
+          <div class="play-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total()}" aria-valuenow="${pos}"><i style="width:${(pos / total()) * 100}%"></i></div>
+          <span class="play-score">${pos + 1} / ${total()}</span>
+        </div>
+        <div class="flash-wrap">
+          <button type="button" class="flash" id="flash" aria-live="polite">
+            <span class="flash-face flash-front">
+              <span class="flash-label">${tt("cards_q")}</span>
+              <span class="flash-text">${esc(c.front)}</span>
+            </span>
+            <span class="flash-face flash-back" aria-hidden="true">
+              <span class="flash-label">${tt("cards_a")}</span>
+              <span class="flash-text">${esc(c.back)}</span>
+            </span>
+          </button>
+        </div>
+        <div class="row between small muted" style="margin-top:10px">
+          <span class="lvl" aria-label="${tt("cards_level", { n: c.box })}">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= c.box ? "on" : ""}"></i>`).join("")}</span>
+          <span class="hide-mobile">${tt("cards_keys")}</span>
+        </div>
+        <div class="flash-actions" id="fActs">
+          <button type="button" class="btn big block" id="fFlip">${tt("cards_flip")}</button>
+        </div>
+        <div id="fMsg"></div>`);
+      $("#flash").addEventListener("click", flip);
+      $("#fFlip").addEventListener("click", flip);
+      $("#fFlip").focus();
+    };
+
+    function flip() {
+      if (flipped) return;
+      flipped = true;
+      $("#flash").classList.add("flipped");
+      $(".flash-front").setAttribute("aria-hidden", "true");
+      $(".flash-back").removeAttribute("aria-hidden");
+      $("#fActs").innerHTML = `
+        <button type="button" class="btn big no" id="fNo">${tt("cards_didnt")}</button>
+        <button type="button" class="btn big yes" id="fYes">${tt("cards_knew")}</button>`;
+      $("#fNo").addEventListener("click", () => answer(false));
+      $("#fYes").addEventListener("click", () => answer(true));
+      $("#fYes").focus();
+    }
+
+    async function answer(ok) {
+      if (!flipped || sending) return;
+      sending = true;
+      const c = queue[pos];
+      $$("#fActs button").forEach((b) => (b.disabled = true));
+      try {
+        const r = await rpc("card_review", { p_course: id, p_week: c.week_no, p_card: c.id, p_knew: ok });
+        c.box = r.box;
+      } catch (err) {
+        sending = false;
+        if (!live()) return;
+        $$("#fActs button").forEach((b) => (b.disabled = false));
+        $("#fMsg").innerHTML = errBox(err);
+        return;
+      }
+      sending = false;
+      if (!live()) return;
+      if (ok) {
+        if (!c.requeued) knew++;
+      } else {
+        if (!c.requeued) missed++;
+        if (!c.requeued) queue.push({ ...c, requeued: true });
+      }
+      pos++;
+      if (pos >= total()) showDone();
+      else draw();
+    }
+
+    function onKey(e) {
+      if (!$("#flash")) return document.removeEventListener("keydown", onKey);
+      if (e.target.closest("input, textarea")) return;
+      if (e.key === " " && !flipped) {
+        e.preventDefault();
+        flip();
+      } else if (flipped && e.key === "1") answer(false);
+      else if (flipped && e.key === "2") answer(true);
+    }
+    document.addEventListener("keydown", onKey);
+    ctx.onCleanup?.(() => document.removeEventListener("keydown", onKey));
+    draw();
+  }
+
   return [
     [/^\/dars$/, viewCourses, true],
     [/^\/dars\/new$/, (r) => { if (ctx.isStudent()) { location.hash = "#/dars"; return; } return viewCourseNew(r); }, true],
     [/^\/dars\/join\/([A-Za-z0-9]{6})$/, viewCourseJoin],
     [/^\/dars\/([\w-]{36})\/students$/, viewCourseStudents, true, true],
     [/^\/dars\/([\w-]{36})\/code$/, viewCourseCode, true, true],
+    [/^\/dars\/([\w-]{36})\/cards\/(due|\d{1,2})$/, viewCards, true],
     [/^\/dars\/([\w-]{36})$/, viewCourse, true],
   ];
 }

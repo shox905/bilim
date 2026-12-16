@@ -288,6 +288,42 @@ Faqat JSON qaytar:
   return json({ title: str(parsed?.title).slice(0, 200), weeks: out, model: result.model });
 }
 
+// Hafta mavzusi yoki ma'ruza matnidan takrorlash kartochkalari (old tomoni — atama/savol, orqa — javob).
+async function handleCards(key: string, body: any) {
+  const count = Math.min(Math.max(parseInt(body.count) || 12, 4), 30);
+  const lang = body.lang === "ru" ? "rus tilida" : "o'zbek tilida (lotin yozuvida)";
+  const topic = str(body.topic).slice(0, 500);
+  const material = str(body.material).slice(0, MAX_MATERIAL);
+  if (!topic && !material) return json({ error: "no_source" }, 400);
+  const source = material
+    ? `Kartochkalar FAQAT quyidagi materialga asoslansin:\n<material>\n${material}\n</material>`
+    : `Mavzu: ${topic}`;
+  const prompt = `Talabalar takrorlashi uchun ${count} ta kartochka tuz.
+${source}
+
+Har bir kartochka:
+- "front": atama, tushuncha yoki qisqa savol (1-8 so'z)
+- "back": aniq va qisqa javob yoki ta'rif (1-2 gap)
+Kartochkalar takrorlanmasin, eng muhim tushunchalarni qamrasin. Barcha matnlar ${lang} bo'lsin.
+
+Faqat JSON qaytar: {"cards":[{"front":"...","back":"..."}]}`;
+  const result = await callGemini(key, prompt);
+  if ("error" in result) return json({ error: result.error }, 502);
+  let parsed: any;
+  try {
+    parsed = parseJson(result.text);
+  } catch {
+    return json({ error: "bad_json" }, 502);
+  }
+  const seen = new Set<string>();
+  const cards = (Array.isArray(parsed?.cards) ? parsed.cards : [])
+    .map((c: any) => ({ front: str(c?.front).slice(0, 200), back: str(c?.back).slice(0, 600) }))
+    .filter((c: any) => c.front && c.back && !seen.has(c.front.toLowerCase()) && seen.add(c.front.toLowerCase()))
+    .slice(0, count);
+  if (!cards.length) return json({ error: "no_questions" }, 502);
+  return json({ cards, model: result.model });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -314,6 +350,7 @@ Deno.serve(async (req) => {
 
   if (body.debug === "models") return json({ models: await discoverModels(key) });
   if (body.mode === "syllabus") return await handleSyllabus(key, body);
+  if (body.mode === "cards") return await handleCards(key, body);
 
   const material = str(body.material).slice(0, MAX_MATERIAL);
   const topic = str(body.topic).slice(0, 500);
