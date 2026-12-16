@@ -26,6 +26,10 @@
 - Uyda mashq: darsda o'tkazilgan o'yinni talaba uyda istagancha qayta o'ynaydi (natija darsdagi bahoga qo'shilmaydi)
 - Kartochkalar: AI hafta mavzusi va ma'ruza matnidan tayyorlaydi, o'qituvchi tahrirlaydi; talaba oraliq takrorlash usulida yodlaydi (bilgani 1, 2, 4, 8… kundan keyin, bilmagani ertasi kuni yana chiqadi)
 - "Bugun takrorlash" ro'yxati, XP ballari va kursning haftalik top-10 reytingi
+- Savollar banki: kurs o'yinlaridagi savollar bir tugma bilan yig'iladi, AI bilan yoki qo'lda qo'shiladi, hafta va tur bo'yicha filtr, tahrirlash
+- Imtihon: bankdan har bir talabaga tasodifiy savollar, server hisoblaydigan vaqt, urinishlar soni, yopilish vaqti; javoblar avtomatik saqlanadi, vaqt tugaganda o'zi yakunlanadi
+- Imtihon natijalari: ball, foiz, 5 ballik baho, sarflangan vaqt, oynadan chiqishlar soni, savollar tahlili (eng ko'p xato qilinganlari), Excel; o'qituvchi urinishni bekor qila oladi
+- Imtihon yopilgandan keyin talaba o'z javoblari va to'g'ri javoblarni ko'ra oladi (o'qituvchi yoqsa)
 
 **O'quvchi uchun**
 - PIN-kod bilan kirish, akkaunt shart emas
@@ -56,12 +60,14 @@ Xavfsizlik: to'g'ri javoblar o'quvchiga yuborilmaydi, ball server tomonida (Post
 | `schema.sql` | Ma'lumotlar bazasi: jadvallar, xavfsizlik qoidalari, funksiyalar |
 | `schema-2-kurslar.sql` | Kurslar uchun qo'shimcha jadvallar va funksiyalar |
 | `schema-3-uyda.sql` | Uyda mashq, kartochkalar, XP va haftalik reyting |
+| `exam.js` | Savollar banki va imtihon sahifalari |
+| `schema-4-imtihon.sql` | Savollar banki, imtihonlar va urinishlar |
 | `generate-function.ts` | AI savol tuzish funksiyasi (Supabase Edge Function) |
 
 ## O'z serveringizga o'rnatish
 
 1. [Supabase](https://supabase.com)'da yangi loyiha oching.
-2. **SQL Editor**'da navbat bilan `schema.sql`, `schema-2-kurslar.sql` va `schema-3-uyda.sql` fayllarini ishga tushiring.
+2. **SQL Editor**'da navbat bilan `schema.sql`, `schema-2-kurslar.sql`, `schema-3-uyda.sql` va `schema-4-imtihon.sql` fayllarini ishga tushiring.
 3. **Edge Functions** bo'limida `generate` nomli funksiya yarating va `generate-function.ts` kodini joylang.
 4. **Edge Functions → Secrets** bo'limiga `GEMINI_API_KEY` qo'shing ([kalit olish](https://aistudio.google.com/apikey)).
 5. **Authentication → URL Configuration**'da Site URL sifatida saytingiz manzilini yozing.

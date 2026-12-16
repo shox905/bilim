@@ -150,7 +150,7 @@ p { margin: 0; }
 label { font-weight: 600; font-size: .95rem; }
 .field { display: grid; gap: 6px; }
 .field .hint { font-size: .85rem; color: var(--ink-3); font-weight: 400; }
-input[type="text"], input[type="email"], input[type="password"], input[type="search"], textarea, select {
+input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"], input[type="datetime-local"], textarea, select {
   width: 100%; font: inherit; color: var(--ink);
   background: var(--sheet); border: 1px solid var(--line); border-radius: 8px;
   padding: 10px 12px; min-height: 44px;
@@ -467,6 +467,55 @@ details > summary { list-style-position: outside; }
 .lvl i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink-3); }
 .lvl i.on { background: var(--ok); border-color: var(--ok); }
 
+/* ---------- Savollar banki va imtihon ---------- */
+.bank-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; }
+.wk-chip { font-size: .8rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #eef1fb; color: var(--ink-2); }
+.bank-q-text { font-weight: 600; white-space: pre-wrap; }
+.bank-ans { margin-top: 6px; color: var(--ink-2); }
+.bank-ans b { color: var(--ok); font-weight: 600; }
+.q-card.editing { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(27, 37, 89, .08); }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+fieldset.plain-set { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.plain-set legend { font-weight: 600; font-size: .95rem; padding: 0; margin-bottom: 4px; }
+.check.dim { color: var(--ink-3); }
+.exam-row { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
+.exam-row + .exam-row { border-top: 1px solid var(--line); padding-top: 12px; }
+.sheet.plain.exam-row + .sheet.plain.exam-row { border-top: 1px solid var(--line); padding-top: 20px; }
+td.warn { color: var(--margin); font-weight: 700; }
+.grade-dist { display: flex; gap: 10px; font-size: 1.15rem !important; }
+
+.qa-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 16px; align-items: center; }
+.qa-row + .qa-row { border-top: 1px solid var(--line); padding-top: 12px; }
+.qa-bar { position: relative; height: 26px; border-radius: 6px; background: #eef1fb; overflow: hidden; }
+.qa-bar i { position: absolute; inset: 0 auto 0 0; background: var(--ok); opacity: .85; }
+.qa-bar i.mid { background: var(--opt-d); }
+.qa-bar i.low { background: var(--margin); }
+.qa-bar span { position: relative; display: block; text-align: right; padding-right: 8px; line-height: 26px; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+.rules { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.exam-best { font-weight: 700; color: var(--ok); }
+
+.exam-bar {
+  position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin: 0 -4px; padding: 10px 14px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.exam-bar-text { display: flex; flex-direction: column; min-width: 0; }
+.exam-bar-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.exam-timer { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.exam-timer.low { color: var(--margin); }
+.exam-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.exam-nav button {
+  width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--sheet);
+  font: inherit; font-weight: 700; color: var(--ink-2); cursor: pointer;
+}
+.exam-nav button.done { background: #dfe6f8; color: var(--ink); border-color: #b9c5e6; }
+.exam-nav button[aria-current="step"] { border: 2px solid var(--ink); color: var(--ink); }
+.opt.sel { border-color: var(--ink); background: #fff8cc; box-shadow: inset 0 0 0 1px var(--ink); }
+
+.q-card.review.ok { border-left: 4px solid var(--ok); }
+.q-card.review.bad { border-left: 4px solid var(--margin); }
+
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; }
   .hero-text h1 { max-width: none; }
@@ -474,6 +523,9 @@ details > summary { list-style-position: outside; }
   .screen { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
+  .bank-filters, .grid-3 { grid-template-columns: 1fr; }
+  .qa-row { grid-template-columns: 1fr; gap: 6px; }
+  .exam-timer { font-size: 1.4rem; }
   .card-edit { grid-template-columns: 24px minmax(0, 1fr) 36px; }
   .card-edit textarea { grid-column: 2; }
   .card-edit .icon-btn { grid-column: 3; grid-row: 1; }

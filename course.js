@@ -1,7 +1,7 @@
 // =====================================================================
 // Bilim — "Alohida dars" bo'limi: kurslar, haftalik mavzular, talabalar
 // =====================================================================
-import { addStrings } from "./i18n.js?v=20261216d";
+import { addStrings } from "./i18n.js?v=20261216e";
 
 addStrings({
   uz: {
@@ -891,6 +891,8 @@ export function courseRoutes(ctx) {
         </div>
         <div class="game-actions">
           <a class="btn small ghost" href="#/dars/${esc(id)}/students">${tt("cp_students", { n: members })}</a>
+          <a class="btn small ghost" href="#/dars/${esc(id)}/bank">${tt("bk_title")}</a>
+          <a class="btn small ghost" href="#/dars/${esc(id)}/exams">${tt("ex_title")}</a>
           <a class="btn small ghost" href="#/dars/${esc(id)}/code">${tt("cp_show_code")}</a>
         </div>
       </div>
@@ -913,10 +915,12 @@ export function courseRoutes(ctx) {
   // Talaba uchun kurs sahifasi
   async function viewCourseStudent({ live }, id) {
     loadingView();
-    const [data, lb0] = await Promise.all([
+    const [data, lb0, ex0] = await Promise.all([
       rpc("course_for_student", { p_course: id }),
       rpc("course_leaderboard", { p_course: id }).catch(() => null),
+      rpc("exams_for_student", { p_course: id }).catch(() => []),
     ]);
+    let exams = ex0 || [];
     if (!live()) return;
     const { course, me, weeks, games } = data;
     let lb = lb0;
@@ -972,12 +976,37 @@ export function courseRoutes(ctx) {
       $("#lbBox").innerHTML = leaderboardHtml(lb);
     };
 
+    const gradeOf = (p) => (p >= 86 ? 5 : p >= 71 ? 4 : p >= 55 ? 3 : 2);
+    const drawExams = () => {
+      const box = $("#exBox");
+      if (!exams.length) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      box.innerHTML = `<h2>${tt("exs_title")}</h2>
+        <div class="stack" style="margin-top:10px">${exams.map((e) => `
+          <div class="exam-row">
+            <div>
+              <div class="row">${e.open ? `<span class="pill active">${tt("exs_open")}</span>` : `<span class="pill closed">${tt("exs_closed")}</span>`}
+                <h3 style="font-size:1.05rem">${esc(e.title)}</h3></div>
+              <div class="game-meta" style="margin-top:4px">
+                <span>${tt("ex_meta", { q: e.q_count, m: e.time_limit })}</span>
+                ${e.closes_at && e.open ? `<span>${tt("ex_closes", { d: fmtDate(e.closes_at) })}</span>` : ""}
+                ${e.best_pct != null ? `<span><b>${tt("exs_best", { p: e.best_pct, g: gradeOf(e.best_pct) })}</b></span>` : ""}
+              </div>
+            </div>
+            <a class="btn small ${e.open && (e.active || e.used < e.attempts) ? "" : "ghost"}" href="#/dars/${esc(id)}/exam/${esc(e.id)}">${tt(e.active ? "exs_continue" : "exs_go")}</a>
+          </div>`).join("")}</div>`;
+    };
+
     $("#app").innerHTML = `
     <div class="page">
       <div class="row between" style="margin-bottom:12px"><a href="#/dars">${tt("nav_my_courses")}</a></div>
       <h1 style="font-size:clamp(1.6rem,3.5vw,2.4rem)">${esc(course.title)}</h1>
       <p class="muted" style="margin-top:6px">${tt("st_you", { name: me.full_name + (me.group_name ? `, ${me.group_name}` : "") })}</p>
       <div class="xp-panel" id="xpPanel"></div>
+      <div class="sheet plain" id="exBox" style="margin-top:18px" hidden></div>
       <div class="week-tabs" id="weekTabs" role="group" aria-label="${tt("cn_weeks")}"></div>
       <div id="weekBox"></div>
       <div class="sheet plain stack" id="lbBox"></div>
@@ -1006,10 +1035,18 @@ export function courseRoutes(ctx) {
     });
     drawWeek();
     drawXp();
+    drawExams();
     every(15000, async () => {
       try {
-        const fresh = await rpc("course_for_student", { p_course: id });
+        const [fresh, freshEx] = await Promise.all([
+          rpc("course_for_student", { p_course: id }),
+          rpc("exams_for_student", { p_course: id }).catch(() => null),
+        ]);
         if (!live() || !$("#weekBox")) return;
+        if (freshEx && JSON.stringify(freshEx) !== JSON.stringify(exams)) {
+          exams = freshEx;
+          drawExams();
+        }
         games.splice(0, games.length, ...fresh.games);
         weeks.splice(0, weeks.length, ...fresh.weeks);
         if (Number(fresh.due) !== due) {

@@ -1,9 +1,10 @@
 // =====================================================================
 // Bilim — dars o'yinlari platformasi
 // =====================================================================
-import { t, getLang, setLang } from "./i18n.js?v=20261216d";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=20261216d";
-import { courseRoutes } from "./course.js?v=20261216d";
+import { t, getLang, setLang } from "./i18n.js?v=20261216e";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=20261216e";
+import { courseRoutes } from "./course.js?v=20261216e";
+import { examRoutes } from "./exam.js?v=20261216e";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
@@ -54,7 +55,7 @@ function toast(msg) {
 
 function errMsg(e) {
   const m = (e && (e.message || e.error_description || e.error)) || String(e || "");
-  const codes = ["game_not_found", "game_closed", "name_required", "already_answered", "bad_player", "no_key", "bad_key", "rate_limited", "no_questions", "unauthorized", "busy", "timeout", "course_not_found", "not_member", "login_required", "not_allowed", "bad_index"];
+  const codes = ["game_not_found", "game_closed", "name_required", "already_answered", "bad_player", "no_key", "bad_key", "rate_limited", "no_questions", "unauthorized", "busy", "timeout", "course_not_found", "not_member", "login_required", "not_allowed", "bad_index", "exam_not_found", "exam_closed", "no_attempts", "time_up", "exam_empty"];
   for (const c of codes) if (m.includes(c)) return t("e_" + c);
   if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return t("e_network");
   if (/Invalid login credentials/i.test(m)) return t("e_invalid_credentials");
@@ -1148,6 +1149,91 @@ function cleanQuestions(qs, strict) {
   });
 }
 
+function qEditorBody(q, i) {
+  const qField = (labelKey) => `<div class="field"><label for="q${i}">${tt(labelKey)}</label>
+    <textarea id="q${i}" rows="2" data-q="${i}" data-f="q">${esc(q.q)}</textarea></div>`;
+  let b = "";
+  if (q.type === "mcq") {
+    b = qField("edit_q") + `<div>${q.options.map((o, k) => `
+      <div class="opt-row">
+        <input type="radio" name="ans${i}" data-q="${i}" data-f="ans" value="${k}" ${Number(q.answer) === k ? "checked" : ""} aria-label="${tt("edit_correct")}: ${tt("edit_option", { n: k + 1 })}">
+        <input type="text" data-q="${i}" data-f="opt" data-k="${k}" value="${esc(o)}" placeholder="${tt("edit_option", { n: k + 1 })}" aria-label="${tt("edit_option", { n: k + 1 })}">
+      </div>`).join("")}</div>`;
+  } else if (q.type === "tf") {
+    b = qField("edit_q") + `<div class="checks" role="radiogroup" aria-label="${tt("edit_answer")}">
+      <label class="check"><input type="radio" name="tf${i}" data-q="${i}" data-f="tf" value="true" ${q.answer ? "checked" : ""}>${tt("edit_true")}</label>
+      <label class="check"><input type="radio" name="tf${i}" data-q="${i}" data-f="tf" value="false" ${!q.answer ? "checked" : ""}>${tt("edit_false")}</label></div>`;
+  } else if (q.type === "fill") {
+    b = qField("edit_fill_q") + `<div class="grid-2">
+      <div class="field"><label for="fa${i}">${tt("edit_answer")}</label><input id="fa${i}" type="text" data-q="${i}" data-f="answer" value="${esc(q.answer)}"></div>
+      <div class="field"><label for="fc${i}">${tt("edit_accept")}</label><input id="fc${i}" type="text" data-q="${i}" data-f="accept" value="${esc((q.accept || []).join(", "))}"></div></div>`;
+  } else if (q.type === "match") {
+    b = qField("edit_q") + `<div>${q.pairs.map((p, k) => `
+      <div class="pair-row">
+        <input type="text" data-q="${i}" data-f="pl" data-k="${k}" value="${esc(p[0])}" placeholder="${tt("edit_pair_left")}" aria-label="${tt("edit_pair_left")} ${k + 1}">
+        <input type="text" data-q="${i}" data-f="pr" data-k="${k}" value="${esc(p[1])}" placeholder="${tt("edit_pair_right")}" aria-label="${tt("edit_pair_right")} ${k + 1}">
+        <button type="button" class="icon-btn danger" data-act="rmpair" data-q="${i}" data-k="${k}" aria-label="${tt("edit_remove")}" ${q.pairs.length <= 3 ? "disabled" : ""}>✕</button>
+      </div>`).join("")}
+      ${q.pairs.length < 6 ? `<button type="button" class="btn small ghost" data-act="addpair" data-q="${i}" style="margin-top:8px">+ ${tt("edit_add_pair")}</button>` : ""}</div>`;
+  } else if (q.type === "order") {
+    b = qField("edit_q") + `<p class="muted small">${tt("edit_order_hint")}</p><div>${q.items.map((x, k) => `
+      <div class="item-row">
+        <span class="n">${k + 1}</span>
+        <input type="text" data-q="${i}" data-f="item" data-k="${k}" value="${esc(x)}" aria-label="${tt("edit_item")} ${k + 1}">
+        <button type="button" class="icon-btn" data-act="itemup" data-q="${i}" data-k="${k}" aria-label="${tt("edit_up")}" ${k === 0 ? "disabled" : ""}>↑</button>
+        <button type="button" class="icon-btn" data-act="itemdown" data-q="${i}" data-k="${k}" aria-label="${tt("edit_down")}" ${k === q.items.length - 1 ? "disabled" : ""}>↓</button>
+        <button type="button" class="icon-btn danger" data-act="rmitem" data-q="${i}" data-k="${k}" aria-label="${tt("edit_remove")}" ${q.items.length <= 3 ? "disabled" : ""}>✕</button>
+      </div>`).join("")}
+      ${q.items.length < 6 ? `<button type="button" class="btn small ghost" data-act="additem" data-q="${i}" style="margin-top:8px">+ ${tt("edit_add_item")}</button>` : ""}</div>`;
+  }
+  b += `<div class="field"><label for="ex${i}">${tt("edit_explain")}</label>
+    <input id="ex${i}" type="text" data-q="${i}" data-f="explain" value="${esc(q.explain)}"></div>`;
+  return b;
+}
+
+// Muharrir maydonlaridagi o'zgarishni savollar ro'yxatiga yozadi (o'yin va savollar banki uchun umumiy)
+function qEditorInput(qs, el) {
+  const i = Number(el.dataset.q);
+  if (Number.isNaN(i) || !qs[i]) return false;
+  const q = qs[i];
+  const k = Number(el.dataset.k);
+  switch (el.dataset.f) {
+    case "q": q.q = el.value; break;
+    case "opt": q.options[k] = el.value; break;
+    case "answer": q.answer = el.value; break;
+    case "accept": q.accept = el.value.split(",").map((x) => x.trim()).filter(Boolean); break;
+    case "pl": q.pairs[k][0] = el.value; break;
+    case "pr": q.pairs[k][1] = el.value; break;
+    case "item": q.items[k] = el.value; break;
+    case "explain": q.explain = el.value; break;
+    default: return false;
+  }
+  return true;
+}
+
+function qEditorChange(qs, el) {
+  const i = Number(el.dataset.q);
+  if (Number.isNaN(i) || !qs[i]) return false;
+  if (el.dataset.f === "ans") qs[i].answer = Number(el.value);
+  else if (el.dataset.f === "tf") qs[i].answer = el.value === "true";
+  else return false;
+  return true;
+}
+
+// Juftlik / element qo'shish, olib tashlash, tartibini almashtirish
+function qEditorAction(q, act, k) {
+  switch (act) {
+    case "addpair": q.pairs.push(["", ""]); break;
+    case "rmpair": q.pairs.splice(k, 1); break;
+    case "additem": q.items.push(""); break;
+    case "rmitem": q.items.splice(k, 1); break;
+    case "itemup": if (k > 0) [q.items[k - 1], q.items[k]] = [q.items[k], q.items[k - 1]]; break;
+    case "itemdown": if (k < q.items.length - 1) [q.items[k + 1], q.items[k]] = [q.items[k], q.items[k + 1]]; break;
+    default: return false;
+  }
+  return true;
+}
+
 async function viewEdit({ live }, id) {
   let g;
   let players = 0;
@@ -1223,55 +1309,13 @@ async function viewEdit({ live }, id) {
       <button type="button" class="icon-btn danger" data-act="del" data-q="${i}" aria-label="${tt("btn_delete")}">✕</button>
     </div>`;
 
-  const qBody = (q, i) => {
-    const qField = (labelKey) => `<div class="field"><label for="q${i}">${tt(labelKey)}</label>
-      <textarea id="q${i}" rows="2" data-q="${i}" data-f="q">${esc(q.q)}</textarea></div>`;
-    let b = "";
-    if (q.type === "mcq") {
-      b = qField("edit_q") + `<div>${q.options.map((o, k) => `
-        <div class="opt-row">
-          <input type="radio" name="ans${i}" data-q="${i}" data-f="ans" value="${k}" ${Number(q.answer) === k ? "checked" : ""} aria-label="${tt("edit_correct")}: ${tt("edit_option", { n: k + 1 })}">
-          <input type="text" data-q="${i}" data-f="opt" data-k="${k}" value="${esc(o)}" placeholder="${tt("edit_option", { n: k + 1 })}" aria-label="${tt("edit_option", { n: k + 1 })}">
-        </div>`).join("")}</div>`;
-    } else if (q.type === "tf") {
-      b = qField("edit_q") + `<div class="checks" role="radiogroup" aria-label="${tt("edit_answer")}">
-        <label class="check"><input type="radio" name="tf${i}" data-q="${i}" data-f="tf" value="true" ${q.answer ? "checked" : ""}>${tt("edit_true")}</label>
-        <label class="check"><input type="radio" name="tf${i}" data-q="${i}" data-f="tf" value="false" ${!q.answer ? "checked" : ""}>${tt("edit_false")}</label></div>`;
-    } else if (q.type === "fill") {
-      b = qField("edit_fill_q") + `<div class="grid-2">
-        <div class="field"><label for="fa${i}">${tt("edit_answer")}</label><input id="fa${i}" type="text" data-q="${i}" data-f="answer" value="${esc(q.answer)}"></div>
-        <div class="field"><label for="fc${i}">${tt("edit_accept")}</label><input id="fc${i}" type="text" data-q="${i}" data-f="accept" value="${esc((q.accept || []).join(", "))}"></div></div>`;
-    } else if (q.type === "match") {
-      b = qField("edit_q") + `<div>${q.pairs.map((p, k) => `
-        <div class="pair-row">
-          <input type="text" data-q="${i}" data-f="pl" data-k="${k}" value="${esc(p[0])}" placeholder="${tt("edit_pair_left")}" aria-label="${tt("edit_pair_left")} ${k + 1}">
-          <input type="text" data-q="${i}" data-f="pr" data-k="${k}" value="${esc(p[1])}" placeholder="${tt("edit_pair_right")}" aria-label="${tt("edit_pair_right")} ${k + 1}">
-          <button type="button" class="icon-btn danger" data-act="rmpair" data-q="${i}" data-k="${k}" aria-label="${tt("edit_remove")}" ${q.pairs.length <= 3 ? "disabled" : ""}>✕</button>
-        </div>`).join("")}
-        ${q.pairs.length < 6 ? `<button type="button" class="btn small ghost" data-act="addpair" data-q="${i}" style="margin-top:8px">+ ${tt("edit_add_pair")}</button>` : ""}</div>`;
-    } else if (q.type === "order") {
-      b = qField("edit_q") + `<p class="muted small">${tt("edit_order_hint")}</p><div>${q.items.map((x, k) => `
-        <div class="item-row">
-          <span class="n">${k + 1}</span>
-          <input type="text" data-q="${i}" data-f="item" data-k="${k}" value="${esc(x)}" aria-label="${tt("edit_item")} ${k + 1}">
-          <button type="button" class="icon-btn" data-act="itemup" data-q="${i}" data-k="${k}" aria-label="${tt("edit_up")}" ${k === 0 ? "disabled" : ""}>↑</button>
-          <button type="button" class="icon-btn" data-act="itemdown" data-q="${i}" data-k="${k}" aria-label="${tt("edit_down")}" ${k === q.items.length - 1 ? "disabled" : ""}>↓</button>
-          <button type="button" class="icon-btn danger" data-act="rmitem" data-q="${i}" data-k="${k}" aria-label="${tt("edit_remove")}" ${q.items.length <= 3 ? "disabled" : ""}>✕</button>
-        </div>`).join("")}
-        ${q.items.length < 6 ? `<button type="button" class="btn small ghost" data-act="additem" data-q="${i}" style="margin-top:8px">+ ${tt("edit_add_item")}</button>` : ""}</div>`;
-    }
-    b += `<div class="field"><label for="ex${i}">${tt("edit_explain")}</label>
-      <input id="ex${i}" type="text" data-q="${i}" data-f="explain" value="${esc(q.explain)}"></div>`;
-    return b;
-  };
-
   const drawList = () => {
     $("#qCount").textContent = qs.length ? `(${qs.length})` : "";
     $("#qList").innerHTML = qs.length
       ? qs.map((q, i) => `
         <article class="q-card" id="qc${i}">
           <div class="q-head"><span class="q-num">${i + 1}</span><span class="q-type">${tt("t_" + q.type)}</span>${tools(i)}</div>
-          <div class="stack">${qBody(q, i)}</div>
+          <div class="stack">${qEditorBody(q, i)}</div>
           <div class="qmsg" aria-live="polite"></div>
         </article>`).join("")
       : `<div class="sheet plain"><p class="muted">${tt("edit_empty")}</p></div>`;
@@ -1279,30 +1323,10 @@ async function viewEdit({ live }, id) {
   drawList();
 
   $("#qList").addEventListener("input", (e) => {
-    const el = e.target;
-    const i = Number(el.dataset.q);
-    if (Number.isNaN(i) || !qs[i]) return;
-    const q = qs[i];
-    const k = Number(el.dataset.k);
-    switch (el.dataset.f) {
-      case "q": q.q = el.value; break;
-      case "opt": q.options[k] = el.value; break;
-      case "answer": q.answer = el.value; break;
-      case "accept": q.accept = el.value.split(",").map((x) => x.trim()).filter(Boolean); break;
-      case "pl": q.pairs[k][0] = el.value; break;
-      case "pr": q.pairs[k][1] = el.value; break;
-      case "item": q.items[k] = el.value; break;
-      case "explain": q.explain = el.value; break;
-    }
-    markDirty();
+    if (qEditorInput(qs, e.target)) markDirty();
   });
   $("#qList").addEventListener("change", (e) => {
-    const el = e.target;
-    const i = Number(el.dataset.q);
-    if (Number.isNaN(i) || !qs[i]) return;
-    if (el.dataset.f === "ans") qs[i].answer = Number(el.value);
-    if (el.dataset.f === "tf") qs[i].answer = el.value === "true";
-    markDirty();
+    if (qEditorChange(qs, e.target)) markDirty();
   });
 
   async function regen(i) {
@@ -1331,13 +1355,8 @@ async function viewEdit({ live }, id) {
       case "up": if (i > 0) [qs[i - 1], qs[i]] = [qs[i], qs[i - 1]]; break;
       case "down": if (i < qs.length - 1) [qs[i + 1], qs[i]] = [qs[i], qs[i + 1]]; break;
       case "del": qs.splice(i, 1); break;
-      case "addpair": q.pairs.push(["", ""]); break;
-      case "rmpair": q.pairs.splice(k, 1); break;
-      case "additem": q.items.push(""); break;
-      case "rmitem": q.items.splice(k, 1); break;
-      case "itemup": if (k > 0) [q.items[k - 1], q.items[k]] = [q.items[k], q.items[k - 1]]; break;
-      case "itemdown": if (k < q.items.length - 1) [q.items[k + 1], q.items[k]] = [q.items[k], q.items[k + 1]]; break;
       case "regen": return regen(i);
+      default: qEditorAction(q, b.dataset.act, k);
     }
     markDirty();
     drawList();
@@ -1713,6 +1732,11 @@ routes.push(...courseRoutes({
   isStudent: isStudentUser,
   savePlayer,
   setSaveHook: (fn) => (saveHook = fn),
+}));
+routes.push(...examRoutes({
+  sb, t, tt, esc, $, $$, rpc, toast, errBox, errMsg, loadingView, aiGenerate, every, onCleanup, loadScript,
+  TYPES, grade, shuffle, PAIR_COLORS, qEditorBody, qEditorInput, qEditorChange, qEditorAction,
+  blankQuestion, validateQuestions, cleanQuestions,
 }));
 
 // ---------------------------------------------------------------------
