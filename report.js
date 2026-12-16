@@ -1,7 +1,7 @@
 // =====================================================================
 // Bilim — davomat, jurnal va hisobot (kurslar bo'limi ichida)
 // =====================================================================
-import { addStrings } from "./i18n.js?v=20261216f";
+import { addStrings } from "./i18n.js?v=20261216g";
 
 addStrings({
   uz: {
@@ -418,7 +418,7 @@ export function reportRoutes(ctx) {
         box.innerHTML = `
           <div class="code-live">
             <div class="code-digits" aria-label="${esc(s.check_code.split("").join(" "))}">${esc(s.check_code)}</div>
-            <div class="stack" style="gap:6px">
+            <div style="display:grid;gap:6px;justify-items:start">
               <b id="codeLeft">${tt("at_code_left", { t: mmss(left) })}</b>
               <span class="small muted">${tt("at_code_hint")}</span>
               <span>${tt("at_by_code", { n: byCode })}</span>
@@ -617,7 +617,7 @@ export function reportRoutes(ctx) {
       detail = sessionStorage.getItem("bilim_jr_detail") === "1";
       sort = sessionStorage.getItem("bilim_jr_sort") || "name";
     } catch {}
-    const gLabel = (g) => `${g.week_no ?? "—"}-${t(g.kind === "seminar" ? "cp_kind_seminar" : "cp_kind_lecture").slice(0, 3)}`;
+    const gLabel = (g) => `${g.week_no ?? "—"}/${t(g.kind === "seminar" ? "cp_kind_seminar" : "cp_kind_lecture").charAt(0)}`;
 
     const rowsSorted = () => {
       const r = (j.rows || []).slice();

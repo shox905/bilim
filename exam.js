@@ -1,7 +1,7 @@
 // =====================================================================
 // Bilim — savollar banki va imtihon (kurslar bo'limi ichida)
 // =====================================================================
-import { addStrings } from "./i18n.js?v=20261216f";
+import { addStrings } from "./i18n.js?v=20261216g";
 
 addStrings({
   uz: {

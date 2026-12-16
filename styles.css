@@ -468,6 +468,8 @@ details > summary { list-style-position: outside; }
 .lvl i.on { background: var(--ok); border-color: var(--ok); }
 
 /* ---------- Savollar banki va imtihon ---------- */
+/* Imtihon paytida yuqori panel yopishmaydi, shunda taymer paneli doim ko'rinadi */
+body:has(.page.exam) .topbar { position: static; }
 .bank-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; }
 .wk-chip { font-size: .8rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #eef1fb; color: var(--ink-2); }
 .bank-q-text { font-weight: 600; white-space: pre-wrap; }
@@ -621,8 +623,9 @@ table.journal th.sub { font-size: .78rem; font-weight: 600; color: var(--ink-2);
   .hide-mobile { display: none; }
   .xp-panel .btn { margin-left: 0; width: 100%; }
   .topnav { display: none; }
-  .topbar.teacher .topnav { display: flex; }
-  .topnav a { padding: 6px 6px; font-size: .9rem; }
+  .topbar { flex-wrap: wrap; row-gap: 4px; }
+  .topbar.teacher .topnav { display: flex; order: 3; width: 100%; margin-left: 0; overflow-x: auto; }
+  .topnav a { padding: 6px 8px; font-size: .9rem; white-space: nowrap; }
   .how { grid-template-columns: 1fr; }
   .game-row { grid-template-columns: 1fr; }
   .game-actions { justify-content: flex-start; }

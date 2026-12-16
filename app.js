@@ -1,11 +1,11 @@
 // =====================================================================
 // Bilim — dars o'yinlari platformasi
 // =====================================================================
-import { t, getLang, setLang } from "./i18n.js?v=20261216f";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=20261216f";
-import { courseRoutes } from "./course.js?v=20261216f";
-import { examRoutes } from "./exam.js?v=20261216f";
-import { reportRoutes } from "./report.js?v=20261216f";
+import { t, getLang, setLang } from "./i18n.js?v=20261216g";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=20261216g";
+import { courseRoutes } from "./course.js?v=20261216g";
+import { examRoutes } from "./exam.js?v=20261216g";
+import { reportRoutes } from "./report.js?v=20261216g";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
