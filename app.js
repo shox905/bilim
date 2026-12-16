@@ -1,10 +1,11 @@
 // =====================================================================
 // Bilim — dars o'yinlari platformasi
 // =====================================================================
-import { t, getLang, setLang } from "./i18n.js?v=20261216e";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=20261216e";
-import { courseRoutes } from "./course.js?v=20261216e";
-import { examRoutes } from "./exam.js?v=20261216e";
+import { t, getLang, setLang } from "./i18n.js?v=20261216f";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=20261216f";
+import { courseRoutes } from "./course.js?v=20261216f";
+import { examRoutes } from "./exam.js?v=20261216f";
+import { reportRoutes } from "./report.js?v=20261216f";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
@@ -55,7 +56,7 @@ function toast(msg) {
 
 function errMsg(e) {
   const m = (e && (e.message || e.error_description || e.error)) || String(e || "");
-  const codes = ["game_not_found", "game_closed", "name_required", "already_answered", "bad_player", "no_key", "bad_key", "rate_limited", "no_questions", "unauthorized", "busy", "timeout", "course_not_found", "not_member", "login_required", "not_allowed", "bad_index", "exam_not_found", "exam_closed", "no_attempts", "time_up", "exam_empty"];
+  const codes = ["game_not_found", "game_closed", "name_required", "already_answered", "bad_player", "no_key", "bad_key", "rate_limited", "no_questions", "unauthorized", "busy", "timeout", "course_not_found", "not_member", "login_required", "not_allowed", "bad_index", "exam_not_found", "exam_closed", "no_attempts", "time_up", "exam_empty", "bad_code", "too_many_tries"];
   for (const c of codes) if (m.includes(c)) return t("e_" + c);
   if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return t("e_network");
   if (/Invalid login credentials/i.test(m)) return t("e_invalid_credentials");
@@ -1737,6 +1738,9 @@ routes.push(...examRoutes({
   sb, t, tt, esc, $, $$, rpc, toast, errBox, errMsg, loadingView, aiGenerate, every, onCleanup, loadScript,
   TYPES, grade, shuffle, PAIR_COLORS, qEditorBody, qEditorInput, qEditorChange, qEditorAction,
   blankQuestion, validateQuestions, cleanQuestions,
+}));
+routes.push(...reportRoutes({
+  sb, t, tt, esc, $, $$, rpc, toast, errBox, errMsg, loadingView, every, onCleanup, loadScript, grade, fmtDate, getLang,
 }));
 
 // ---------------------------------------------------------------------

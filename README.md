@@ -30,6 +30,10 @@
 - Imtihon: bankdan har bir talabaga tasodifiy savollar, server hisoblaydigan vaqt, urinishlar soni, yopilish vaqti; javoblar avtomatik saqlanadi, vaqt tugaganda o'zi yakunlanadi
 - Imtihon natijalari: ball, foiz, 5 ballik baho, sarflangan vaqt, oynadan chiqishlar soni, savollar tahlili (eng ko'p xato qilinganlari), Excel; o'qituvchi urinishni bekor qila oladi
 - Imtihon yopilgandan keyin talaba o'z javoblari va to'g'ri javoblarni ko'ra oladi (o'qituvchi yoqsa)
+- Davomat: har bir mashg'ulot uchun Keldi / Kechikdi / Kelmadi / Sababli; ekranga chiqadigan 4 xonali kod orqali talabalar o'zini belgilaydi (5 daqiqa, noto'g'ri urinishlar cheklangan); shu kuni darsdagi o'yinda qatnashganlarni bir tugma bilan belgilash; davomat jurnali va Excel
+- Jurnal: davomat, darsdagi o'yinlar va imtihonlar og'irliklar bo'yicha 100 ballik reytingga qo'shiladi, 5 ballik baho; har bir o'yin va imtihon ustunlari; Excel
+- Hisobot: asosiy ko'rsatkichlar, baholar taqsimoti, haftalar bo'yicha davomat va natijalar, e'tibor talab qiladigan talabalar, chop etish va Excel
+- Talaba kurs sahifasida o'z davomati, natijalari va joriy reytingini ko'radi
 
 **O'quvchi uchun**
 - PIN-kod bilan kirish, akkaunt shart emas
@@ -62,12 +66,14 @@ Xavfsizlik: to'g'ri javoblar o'quvchiga yuborilmaydi, ball server tomonida (Post
 | `schema-3-uyda.sql` | Uyda mashq, kartochkalar, XP va haftalik reyting |
 | `exam.js` | Savollar banki va imtihon sahifalari |
 | `schema-4-imtihon.sql` | Savollar banki, imtihonlar va urinishlar |
+| `report.js` | Davomat, jurnal va hisobot sahifalari |
+| `schema-5-davomat.sql` | Mashg'ulotlar, davomat va jurnal hisobi |
 | `generate-function.ts` | AI savol tuzish funksiyasi (Supabase Edge Function) |
 
 ## O'z serveringizga o'rnatish
 
 1. [Supabase](https://supabase.com)'da yangi loyiha oching.
-2. **SQL Editor**'da navbat bilan `schema.sql`, `schema-2-kurslar.sql`, `schema-3-uyda.sql` va `schema-4-imtihon.sql` fayllarini ishga tushiring.
+2. **SQL Editor**'da navbat bilan `schema.sql`, `schema-2-kurslar.sql`, `schema-3-uyda.sql`, `schema-4-imtihon.sql` va `schema-5-davomat.sql` fayllarini ishga tushiring.
 3. **Edge Functions** bo'limida `generate` nomli funksiya yarating va `generate-function.ts` kodini joylang.
 4. **Edge Functions → Secrets** bo'limiga `GEMINI_API_KEY` qo'shing ([kalit olish](https://aistudio.google.com/apikey)).
 5. **Authentication → URL Configuration**'da Site URL sifatida saytingiz manzilini yozing.

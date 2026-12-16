@@ -1,7 +1,7 @@
 // =====================================================================
 // Bilim — "Alohida dars" bo'limi: kurslar, haftalik mavzular, talabalar
 // =====================================================================
-import { addStrings } from "./i18n.js?v=20261216e";
+import { addStrings } from "./i18n.js?v=20261216f";
 
 addStrings({
   uz: {
@@ -893,6 +893,9 @@ export function courseRoutes(ctx) {
           <a class="btn small ghost" href="#/dars/${esc(id)}/students">${tt("cp_students", { n: members })}</a>
           <a class="btn small ghost" href="#/dars/${esc(id)}/bank">${tt("bk_title")}</a>
           <a class="btn small ghost" href="#/dars/${esc(id)}/exams">${tt("ex_title")}</a>
+          <a class="btn small ghost" href="#/dars/${esc(id)}/davomat">${tt("nav_att")}</a>
+          <a class="btn small ghost" href="#/dars/${esc(id)}/jurnal">${tt("nav_journal")}</a>
+          <a class="btn small ghost" href="#/dars/${esc(id)}/hisobot">${tt("nav_report")}</a>
           <a class="btn small ghost" href="#/dars/${esc(id)}/code">${tt("cp_show_code")}</a>
         </div>
       </div>
@@ -915,12 +918,17 @@ export function courseRoutes(ctx) {
   // Talaba uchun kurs sahifasi
   async function viewCourseStudent({ live }, id) {
     loadingView();
-    const [data, lb0, ex0] = await Promise.all([
+    const [data, lb0, ex0, sum0, act0] = await Promise.all([
       rpc("course_for_student", { p_course: id }),
       rpc("course_leaderboard", { p_course: id }).catch(() => null),
       rpc("exams_for_student", { p_course: id }).catch(() => []),
+      rpc("my_course_summary", { p_course: id }).catch(() => null),
+      rpc("attendance_active", { p_course: id }).catch(() => null),
     ]);
     let exams = ex0 || [];
+    let summary = sum0;
+    let active = act0;
+    let ciMsg = "";
     if (!live()) return;
     const { course, me, weeks, games } = data;
     let lb = lb0;
@@ -977,6 +985,63 @@ export function courseRoutes(ctx) {
     };
 
     const gradeOf = (p) => (p >= 86 ? 5 : p >= 71 ? 4 : p >= 55 ? 3 : 2);
+    const pct = (v) => (v == null ? "—" : `${v}%`);
+    const drawMe = () => {
+      const box = $("#meBox");
+      const r = summary?.me;
+      if (!r) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      const a = r.att || {};
+      box.innerHTML = `<h2>${tt("me_title")}</h2>
+        <div class="me-stats">
+          <div class="xp-stat"><b>${esc(pct(r.att_pct))}</b><span>${tt("me_att")}${a.total ? `, ${tt("me_att_n", { p: a.present, n: a.total - (a.excused || 0) })}` : ""}</span></div>
+          <div class="xp-stat"><b>${esc(pct(r.games_pct))}</b><span>${tt("me_games")}</span></div>
+          <div class="xp-stat"><b>${esc(pct(r.exams_pct))}</b><span>${tt("me_exams")}</span></div>
+          <div class="xp-stat"><b>${r.final == null ? "—" : esc(r.final)}</b><span>${tt("me_final")}${r.final == null ? "" : `, ${tt("me_grade", { g: gradeOf(r.final) })}`}</span></div>
+        </div>`;
+    };
+    const drawCheckin = () => {
+      const box = $("#ciBox");
+      if (!active || active.marked) {
+        box.hidden = !ciMsg;
+        box.innerHTML = ciMsg;
+        return;
+      }
+      box.hidden = false;
+      box.innerHTML = `<form class="ci-form" id="ciForm" novalidate>
+          <div class="field"><label for="ciCode">${tt("ci_title")}</label>
+            <input id="ciCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]*" placeholder="0000">
+            <span class="hint">${tt("ci_hint")}</span></div>
+          <button type="submit" class="btn">${tt("ci_btn")}</button>
+        </form>${ciMsg}`;
+      $("#ciForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const code = $("#ciCode").value.replace(/\D/g, "");
+        if (code.length !== 4) return $("#ciCode").focus();
+        const btn = $("#ciForm button");
+        btn.disabled = true;
+        try {
+          const r = await rpc("attendance_checkin", { p_course: id, p_code: code });
+          if (r?.error) {
+            ciMsg = errBox(t("e_" + r.error));
+            drawCheckin();
+            $("#ciCode")?.focus();
+            return;
+          }
+          ciMsg = `<div class="notice ok">${tt("ci_done")}</div>`;
+          active = { ...active, marked: true };
+          drawCheckin();
+          summary = await rpc("my_course_summary", { p_course: id }).catch(() => summary);
+          if (live()) drawMe();
+        } catch (err) {
+          ciMsg = errBox(err);
+          drawCheckin();
+        }
+      });
+    };
     const drawExams = () => {
       const box = $("#exBox");
       if (!exams.length) {
@@ -1005,7 +1070,9 @@ export function courseRoutes(ctx) {
       <div class="row between" style="margin-bottom:12px"><a href="#/dars">${tt("nav_my_courses")}</a></div>
       <h1 style="font-size:clamp(1.6rem,3.5vw,2.4rem)">${esc(course.title)}</h1>
       <p class="muted" style="margin-top:6px">${tt("st_you", { name: me.full_name + (me.group_name ? `, ${me.group_name}` : "") })}</p>
+      <div class="sheet stack ci-box" id="ciBox" style="margin-top:16px" hidden></div>
       <div class="xp-panel" id="xpPanel"></div>
+      <div class="sheet plain" id="meBox" style="margin-top:18px" hidden></div>
       <div class="sheet plain" id="exBox" style="margin-top:18px" hidden></div>
       <div class="week-tabs" id="weekTabs" role="group" aria-label="${tt("cn_weeks")}"></div>
       <div id="weekBox"></div>
@@ -1036,13 +1103,25 @@ export function courseRoutes(ctx) {
     drawWeek();
     drawXp();
     drawExams();
+    drawMe();
+    drawCheckin();
     every(15000, async () => {
       try {
-        const [fresh, freshEx] = await Promise.all([
+        const [fresh, freshEx, freshAct] = await Promise.all([
           rpc("course_for_student", { p_course: id }),
           rpc("exams_for_student", { p_course: id }).catch(() => null),
+          rpc("attendance_active", { p_course: id }).catch(() => active),
         ]);
         if (!live() || !$("#weekBox")) return;
+        const wasOpen = !!(active && !active.marked);
+        const nowOpen = !!(freshAct && !freshAct.marked);
+        if (wasOpen !== nowOpen || (freshAct?.session_id !== active?.session_id)) {
+          active = freshAct;
+          if (!document.activeElement?.closest?.("#ciBox")) {
+            if (nowOpen) ciMsg = "";
+            drawCheckin();
+          }
+        }
         if (freshEx && JSON.stringify(freshEx) !== JSON.stringify(exams)) {
           exams = freshEx;
           drawExams();
