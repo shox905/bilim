@@ -1,7 +1,7 @@
 // =====================================================================
 // Bilim — "Alohida dars" bo'limi: kurslar, haftalik mavzular, talabalar
 // =====================================================================
-import { addStrings } from "./i18n.js?v=20261216c";
+import { addStrings } from "./i18n.js?v=20261216d";
 
 addStrings({
   uz: {
@@ -654,7 +654,7 @@ export function courseRoutes(ctx) {
           <div class="card-edit" data-k="${k}">
             <span class="n">${k + 1}</span>
             <input type="text" data-f="front" maxlength="200" value="${esc(c.front)}" aria-label="${tt("cf_front")} ${k + 1}" placeholder="${tt("cf_front")}">
-            <textarea data-f="back" rows="2" maxlength="600" aria-label="${tt("cf_back")} ${k + 1}" placeholder="${tt("cf_back")}">${esc(c.back)}</textarea>
+            <textarea data-f="back" rows="${Math.min(5, Math.max(2, Math.ceil(c.back.length / 48)))}" maxlength="600" aria-label="${tt("cf_back")} ${k + 1}" placeholder="${tt("cf_back")}">${esc(c.back)}</textarea>
             <button type="button" class="icon-btn" data-cdel="${k}" aria-label="${tt("cf_delete", { n: k + 1 })}">×</button>
           </div>`).join("")}</div>` : `<p class="muted small">${tt("cf_empty")}</p>`}`;
     };

@@ -434,7 +434,7 @@ details > summary { list-style-position: outside; }
 .card-edits { display: flex; flex-direction: column; gap: 8px; }
 .card-edit { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.6fr) 36px; gap: 8px; align-items: start; }
 .card-edit .n { font-family: var(--hand); font-size: 1.4rem; color: var(--margin); text-align: right; line-height: 40px; }
-.card-edit textarea { min-height: 42px; resize: vertical; }
+.card-edit textarea { min-height: 42px; max-height: 180px; resize: vertical; field-sizing: content; }
 
 .flash-wrap { perspective: 1400px; margin-top: 16px; }
 .flash {

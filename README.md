@@ -22,7 +22,10 @@
 - Har bir ma'ruza va seminar uchun AI o'yin, ma'ruza matni asosida
 - Talabalar akkaunt ochib, 6 belgili kurs kodi yoki QR orqali qo'shiladi
 - Kurs o'yinida qatnashgan talaba kursga avtomatik qo'shiladi
-- Talabalar natijalari: o'ynagan o'yinlar, o'rtacha foiz, jami ball, Excel
+- Talabalar natijalari: o'ynagan o'yinlar, o'rtacha foiz, jami ball, XP, Excel
+- Uyda mashq: darsda o'tkazilgan o'yinni talaba uyda istagancha qayta o'ynaydi (natija darsdagi bahoga qo'shilmaydi)
+- Kartochkalar: AI hafta mavzusi va ma'ruza matnidan tayyorlaydi, o'qituvchi tahrirlaydi; talaba oraliq takrorlash usulida yodlaydi (bilgani 1, 2, 4, 8… kundan keyin, bilmagani ertasi kuni yana chiqadi)
+- "Bugun takrorlash" ro'yxati, XP ballari va kursning haftalik top-10 reytingi
 
 **O'quvchi uchun**
 - PIN-kod bilan kirish, akkaunt shart emas
@@ -52,12 +55,13 @@ Xavfsizlik: to'g'ri javoblar o'quvchiga yuborilmaydi, ball server tomonida (Post
 | `course.js` | "Alohida dars" bo'limi: kurslar, haftalar, talabalar |
 | `schema.sql` | Ma'lumotlar bazasi: jadvallar, xavfsizlik qoidalari, funksiyalar |
 | `schema-2-kurslar.sql` | Kurslar uchun qo'shimcha jadvallar va funksiyalar |
+| `schema-3-uyda.sql` | Uyda mashq, kartochkalar, XP va haftalik reyting |
 | `generate-function.ts` | AI savol tuzish funksiyasi (Supabase Edge Function) |
 
 ## O'z serveringizga o'rnatish
 
 1. [Supabase](https://supabase.com)'da yangi loyiha oching.
-2. **SQL Editor**'da avval `schema.sql`, keyin `schema-2-kurslar.sql` faylini ishga tushiring.
+2. **SQL Editor**'da navbat bilan `schema.sql`, `schema-2-kurslar.sql` va `schema-3-uyda.sql` fayllarini ishga tushiring.
 3. **Edge Functions** bo'limida `generate` nomli funksiya yarating va `generate-function.ts` kodini joylang.
 4. **Edge Functions → Secrets** bo'limiga `GEMINI_API_KEY` qo'shing ([kalit olish](https://aistudio.google.com/apikey)).
 5. **Authentication → URL Configuration**'da Site URL sifatida saytingiz manzilini yozing.
