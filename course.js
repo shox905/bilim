@@ -1,7 +1,7 @@
 // =====================================================================
 // Bilim — "Alohida dars" bo'limi: kurslar, haftalik mavzular, talabalar
 // =====================================================================
-import { addStrings } from "./i18n.js?v=20261216a";
+import { addStrings } from "./i18n.js?v=20261216b";
 
 addStrings({
   uz: {

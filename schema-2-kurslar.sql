@@ -151,7 +151,8 @@ begin
   if not found then raise exception 'game_not_found'; end if;
   insert into players (game_id, name, user_id) values (v_game.id, v_name, auth.uid()) returning * into v_player;
   -- Kurs o'yinida qatnashgan talaba kursga avtomatik qo'shiladi
-  if v_game.course_id is not null and auth.uid() is not null then
+  if v_game.course_id is not null and auth.uid() is not null
+     and not exists (select 1 from courses c where c.id = v_game.course_id and c.owner = auth.uid()) then
     insert into course_members (course_id, user_id, full_name)
     values (v_game.course_id, auth.uid(), v_name)
     on conflict (course_id, user_id) do nothing;

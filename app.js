@@ -1,9 +1,9 @@
 // =====================================================================
 // Bilim — dars o'yinlari platformasi
 // =====================================================================
-import { t, getLang, setLang } from "./i18n.js?v=20261216a";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=20261216a";
-import { courseRoutes } from "./course.js?v=20261216a";
+import { t, getLang, setLang } from "./i18n.js?v=20261216b";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=20261216b";
+import { courseRoutes } from "./course.js?v=20261216b";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
@@ -85,11 +85,10 @@ function grade(pct) {
 }
 
 function fmtDate(iso) {
-  try {
-    return new Date(iso).toLocaleDateString(getLang() === "ru" ? "ru-RU" : "uz-UZ", { day: "numeric", month: "short", year: "numeric" });
-  } catch {
-    return "";
-  }
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
 function fmtDuration(ms) {
